@@ -37,6 +37,8 @@ export interface RunPair {
   twin: number
   abs_error: number
   match: boolean
+  /** The largest single slot the pension saw for this pair. Shows that one slot on its own is noise. */
+  largest_slot?: number
 }
 
 export interface Run {
@@ -73,6 +75,9 @@ export interface Manager {
 
 /** Where the run on screen comes from: the Engine's API, or the mock file played back locally. */
 export type RunSource = 'api' | 'mock'
+
+/** The product name. Every screen imports it from here. */
+export const PRODUCT_NAME = 'Umbra'
 
 export const STEP_ORDER: StepId[] = ['keygen', 'encrypt', 'send', 'compute', 'decrypt']
 
@@ -115,6 +120,7 @@ export function normalizeRun(raw: unknown): Run | null {
       twin,
       abs_error: num(p.abs_error) ?? Math.abs(decrypted - twin),
       match: typeof p.match === 'boolean' ? p.match : count === twin,
+      largest_slot: num(p.largest_slot) ?? undefined,
     }
   })
   return {

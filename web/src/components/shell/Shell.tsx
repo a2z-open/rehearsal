@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import type { Manager, Run, RunSource } from '@/lib/run'
-import { MODE_LABEL } from '@/lib/run'
+import { MODE_LABEL, PRODUCT_NAME } from '@/lib/run'
 import { cn } from '@/lib/utils'
 
 export type ViewAs = 'pension' | string
@@ -64,7 +64,7 @@ export function Rail({
       <div className="flex items-center gap-3 px-5 pt-5 pb-6">
         <Mark className="text-on-night" />
         <div>
-          <div className="display text-[21px] leading-none">Overlap Check</div>
+          <div className="display text-[21px] leading-none">{PRODUCT_NAME}</div>
           <div className="label-mono mt-2 text-on-night-muted">Count, not positions</div>
         </div>
       </div>

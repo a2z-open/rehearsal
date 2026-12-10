@@ -134,6 +134,8 @@ function Traffic({ run }: { run: Run }) {
 function Answers({ run, managers }: { run: Run; managers: Manager[] }) {
   const allMatch = run.pairs.length > 0 && run.pairs.every((p) => p.match)
   const worst = run.pairs.reduce((m, p) => Math.max(m, p.abs_error), 0)
+  const slots = run.pairs.map((p) => p.largest_slot).filter((v): v is number => v !== undefined)
+  const largest = slots.length > 0 ? Math.max(...slots.map(Math.abs)) : null
   return (
     <Block label="Decrypted vs plaintext twin">
       {run.pairs.length === 0 ? (
@@ -189,6 +191,13 @@ function Answers({ run, managers }: { run: Run; managers: Manager[] }) {
               ? `All ${run.pairs.length} match the plaintext answer. Largest error ${formatError(worst)}.`
               : 'A pair does not match the plaintext answer.'}
           </div>
+          {largest !== null && (
+            <p className="mt-2.5 text-[12.5px] leading-snug text-ink-muted">
+              The largest single slot the pension saw was{' '}
+              <span className="mono-data text-ink">{Math.round(largest).toLocaleString('en-US')}</span>. One slot on its
+              own is noise. Only the sum of all slots is the count.
+            </p>
+          )}
         </>
       )}
     </Block>

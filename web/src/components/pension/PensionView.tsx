@@ -118,7 +118,7 @@ export function PensionView({ run, managers, start }: PensionViewProps) {
         </div>
       </section>
 
-      <Pipeline run={run} mode={mode} onMode={setMode} onRun={() => start(mode)} />
+      <Pipeline run={run} mode={mode} onMode={setMode} onRun={() => start(mode)} onReplay={() => start('replay')} />
 
       <section aria-label="Results: one number per pair">
         <div className="grid grid-cols-3 gap-4">

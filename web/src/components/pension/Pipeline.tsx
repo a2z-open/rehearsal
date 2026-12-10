@@ -1,5 +1,5 @@
 // The run control: mode, the Run button, the five steps with state and time, and a one-line narration.
-import { Check, Play, X } from 'lucide-react'
+import { Check, Play, RotateCcw, X } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
@@ -55,8 +55,8 @@ function StepNode({ step, index }: { step: RunStep; index: number }) {
 }
 
 export function Pipeline({
-  run, mode, onMode, onRun,
-}: { run: Run; mode: RunMode; onMode: (m: RunMode) => void; onRun: () => void }) {
+  run, mode, onMode, onRun, onReplay,
+}: { run: Run; mode: RunMode; onMode: (m: RunMode) => void; onRun: () => void; onReplay: () => void }) {
   const running = run.state === 'running'
   const line = narration(run)
 
@@ -82,6 +82,11 @@ export function Pipeline({
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
+          {/* The presenter's escape if the Fog is slow on stage: always enabled, even during a run. */}
+          <Button variant="outline" size="lg" onClick={onReplay} className="h-10 px-3" title="Stop the live run and play the saved Fog run">
+            <RotateCcw data-icon="inline-start" />
+            Replay saved run
+          </Button>
           <Button variant="signal" size="lg" onClick={onRun} disabled={running} className="h-10 px-5">
             {running ? (
               <span data-icon="inline-start" className="size-3.5 animate-spin-slow rounded-full border-[1.5px] border-ink border-t-transparent" />
