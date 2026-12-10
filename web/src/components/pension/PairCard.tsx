@@ -1,31 +1,7 @@
 // One result: how many of ten positions two managers share. A count and two names. Never a stock.
-import { useEffect, useState } from 'react'
-
 import { Badge } from '@/components/ui/badge'
 import type { RunPair, RunState } from '@/lib/run'
 import { cn } from '@/lib/utils'
-
-const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-/** Rolls through digits for a moment, then lands on the decrypted count. Mount it with key={target}. */
-function RevealNumber({ target }: { target: number }) {
-  const [text, setText] = useState(() => (reducedMotion() ? String(target) : '0'))
-  useEffect(() => {
-    if (reducedMotion()) return
-    let ticks = 0
-    const id = window.setInterval(() => {
-      ticks += 1
-      if (ticks > 9) {
-        setText(String(target))
-        window.clearInterval(id)
-      } else {
-        setText(String(Math.floor(Math.random() * 10)))
-      }
-    }, 48)
-    return () => window.clearInterval(id)
-  }, [target])
-  return <>{text}</>
-}
 
 export function PairCard({
   nameA, nameB, pair, reviewAt, includesCandidate, runState,
@@ -43,27 +19,27 @@ export function PairCard({
   return (
     <article
       className={cn(
-        'relative flex flex-col rounded-2xl border bg-paper-raised p-4 transition-colors duration-500',
+        'flex min-w-0 flex-col rounded-xl border bg-paper-raised p-4',
         review && 'border-coral/70',
       )}
     >
-      <div className="flex items-center justify-between gap-2">
-        <span className="label-mono text-ink-muted">{includesCandidate ? 'Candidate pair' : 'Managers we pay'}</span>
-        {review && <Badge className="animate-rise bg-coral text-paper-raised">Review</Badge>}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs font-medium text-ink-muted">{includesCandidate ? 'Includes the candidate' : 'Current managers'}</span>
+        {review && <Badge className="bg-coral text-paper-raised">Review</Badge>}
       </div>
 
-      <div className="mt-3 flex h-[56px] items-end gap-2">
+      <div className="mt-3 flex items-baseline gap-2">
         {count !== null ? (
-          <span className={cn('display text-[72px] leading-[0.8] tabular-nums', review && 'text-coral')}>
-            <RevealNumber key={count} target={count} />
+          <span className={cn('display text-[44px] tabular-nums', review && 'text-coral')}>
+            {count}
           </span>
         ) : (
           <span
             className={cn('h-[52px] w-[38px] rounded-md', runState === 'running' ? 'bg-ink/15 dot-grid' : 'bg-ink/[0.08]')}
-            aria-label="Not decrypted yet"
+            aria-label="Count not ready"
           />
         )}
-        <span className="display text-[22px] text-ink-muted">of 10</span>
+        <span className="text-lg text-ink-muted">of 10</span>
       </div>
 
       {/* ten places, filled from the left: this shows how many, and deliberately not which */}
@@ -72,10 +48,9 @@ export function PairCard({
           <span
             key={i}
             className={cn(
-              'h-2 flex-1 rounded-full transition-colors duration-500',
-              count !== null && i < count ? (review ? 'bg-coral' : 'bg-ink') : 'bg-ink/10',
+              'h-1.5 flex-1 rounded-[2px]',
+              count !== null && i < count ? (review ? 'bg-coral' : 'bg-violet') : 'bg-paper-sunk',
             )}
-            style={{ transitionDelay: count !== null ? `${i * 35}ms` : undefined }}
           />
         ))}
       </div>
@@ -87,10 +62,10 @@ export function PairCard({
         {count !== null
           ? null
           : runState === 'running'
-            ? 'Encrypted. Nobody can read this yet.'
+            ? 'The count is on its way.'
             : runState === 'failed'
-              ? 'No count. The run stopped before decryption.'
-              : 'Run the check to get this count.'}
+              ? 'The check ended before this count was ready.'
+              : 'Run the check to see the count.'}
       </p>
     </article>
   )

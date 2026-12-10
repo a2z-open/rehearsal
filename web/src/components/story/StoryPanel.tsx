@@ -1,11 +1,14 @@
 // The "Story" screen (PLAN.md, "Manager UI and story", task 3): the three-point timeline and the
-// "Why each side wants this" table. It fills the main workspace when the top bar is set to Story.
+// "Who benefits" table. It fills the main workspace when the top bar is set to Story.
 //
 // The 65.3% and 49.9% figures were recomputed from data/managers.json (value of the six shared
 // positions over each manager's reported long stock holdings).
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import type { Manager, Run } from '@/lib/run'
+import { PRODUCT_NAME } from '@/lib/run'
 import { cn } from '@/lib/utils'
+
+import { OverlapHistory } from './OverlapHistory'
 
 export interface StoryPanelProps {
   run: Run
@@ -22,20 +25,20 @@ interface Moment {
 const MOMENTS: Moment[] = [
   {
     date: 'September 30, 2026',
-    title: 'Quarter ends. Positions are private.',
-    body: 'Altimeter and Tiger Global share six of their ten largest positions. Nobody outside the two firms can see it.',
+    title: 'The quarter ends',
+    body: 'Altimeter and Tiger Global share 6 of their top 10 stocks. Their reports are still private.',
     tone: 'private',
   },
   {
     date: 'November 5, 2026',
-    title: 'Crowded trades sell off.',
-    body: 'Positions held by many of the same managers fall together. A pension paying both managers is exposed twice.',
+    title: 'Stock prices drop',
+    body: 'When both managers hold the same stock, a drop in its price can hurt both investments.',
     tone: 'selloff',
   },
   {
     date: 'November 16, 2026',
-    title: 'The filings become public.',
-    body: 'Forty-seven days after quarter end, anyone can count the overlap. By then the selloff is eleven days old.',
+    title: 'The reports go public',
+    body: 'Anyone can now count the stocks the managers share. The price drop was 11 days earlier.',
     tone: 'public',
   },
 ]
@@ -49,36 +52,36 @@ const DOT: Record<Moment['tone'], string> = {
 const SIDES: { side: string; gets: string; gives: string }[] = [
   {
     side: 'Pension',
-    gets: 'It sees crowding before the funding vote, not 45 days after quarter end. It stops paying two sets of fees for the same six stocks. The committee gets a rule it can apply: 6 or more shared positions means a diversification review.',
-    gives: 'Nothing. It never needed the positions, only the count.',
+    gets: 'Check for shared stocks before deciding whether to invest. Review a proposed investment if 6 or more of the top 10 stocks are the same.',
+    gives: 'A public key the managers use to encrypt their lists.',
   },
   {
-    side: 'Manager seeking the money',
-    gets: 'It stays on the shortlist without handing over its book. A low count is a sales point it can now prove: "we add something you do not already own."',
-    gives: 'One number per pair it approved. No stock names, no sizes.',
+    side: 'Candidate manager',
+    gets: 'A low count shows that its top holdings differ from those of a current manager.',
+    gives: 'An encrypted stock list.',
   },
   {
-    side: 'Manager already paid',
-    gets: 'Its client asked, and saying yes costs one number. A manager that refuses looks like the redundant one.',
-    gives: 'The same single number.',
+    side: 'Current manager',
+    gets: 'Helps the pension check for shared stocks while keeping its own holdings private.',
+    gives: 'An encrypted stock list.',
   },
 ]
 
 function Timeline() {
   return (
-    <section aria-label="Timeline" className="rounded-2xl border bg-paper-raised px-6 pt-5 pb-6">
-      <div className="label-mono text-ink-muted">What happened this autumn</div>
+    <section aria-label="Timeline" className="rounded-xl border bg-paper-raised px-6 pt-5 pb-6">
+      <div className="label-mono text-ink-muted">What happened</div>
 
       <div className="relative mt-6">
-        {/* the line, with the window in which Umbra could answer marked in lime */}
-        <div className="absolute top-[7px] right-[16.66%] left-[16.66%] h-px bg-ink/20" aria-hidden="true" />
-        <div className="absolute top-[5px] left-[16.66%] h-[5px] w-[33.33%] rounded-full bg-lime" aria-hidden="true" />
+        {/* the line, with the window in which Umbra could answer marked in violet */}
+        <div className="absolute hidden sm:block top-[7px] right-[16.66%] left-[16.66%] h-px bg-ink/20" aria-hidden="true" />
+        <div className="absolute hidden sm:block top-[5px] left-[16.66%] h-[5px] w-[33.33%] rounded-full bg-violet" aria-hidden="true" />
 
-        <ol className="relative grid grid-cols-3">
+        <ol className="relative grid gap-5 sm:grid-cols-3 sm:gap-0">
           {MOMENTS.map((m) => (
-            <li key={m.date} className="flex flex-col items-center px-4 text-center">
+            <li key={m.date} className="flex flex-col sm:items-center sm:px-2 sm:text-center">
               <span className={cn('size-[15px] rounded-full', DOT[m.tone])} aria-hidden="true" />
-              <div className="label-mono mt-4 text-ink-muted">{m.date}</div>
+              <div className="label-mono mt-2 sm:mt-4 text-ink-muted">{m.date}</div>
               <div className="display mt-2 text-[21px] leading-tight text-balance">{m.title}</div>
               <p className="mt-2 max-w-[34ch] text-[13px] leading-relaxed text-ink-muted">{m.body}</p>
             </li>
@@ -86,11 +89,10 @@ function Timeline() {
         </ol>
       </div>
 
-      <div className="mt-6 flex items-center gap-3 rounded-xl bg-night px-4 py-3 text-on-night">
-        <span className="h-[5px] w-8 shrink-0 rounded-full bg-lime" aria-hidden="true" />
+      <div className="mt-6 flex items-center gap-3 rounded-lg bg-violet-soft px-4 py-3 text-ink">
+        <span className="h-[5px] w-8 shrink-0 rounded-full bg-violet" aria-hidden="true" />
         <p className="text-[13.5px] leading-snug">
-          <span className="font-semibold">With Umbra</span>, the committee can have the count right after September 30,
-          while the positions are still private, and before the selloff.
+          <span className="font-semibold">{PRODUCT_NAME}</span> can count shared stocks before the managers publish their reports.
         </p>
       </div>
     </section>
@@ -99,20 +101,19 @@ function Timeline() {
 
 function Stakes() {
   return (
-    <section aria-label="The overlap" className="grid grid-cols-3 gap-4">
+    <section aria-label="The overlap" className="grid gap-4 sm:grid-cols-3">
       {[
-        ['6 of 10', 'of Altimeter’s and Tiger Global’s ten largest positions were the same.'],
-        ['65.3%', 'of Altimeter’s reported long stock holdings sat in those six.'],
-        ['49.9%', 'of Tiger Global’s reported long stock holdings sat in the same six.'],
+        ['6 of 10', 'stocks appear in both top 10 lists.'],
+        ['65.3%', 'of Altimeter’s reported stock value was in those 6 stocks.'],
+        ['49.9%', 'of Tiger Global’s reported stock value was in those 6 stocks.'],
       ].map(([n, t]) => (
-        <div key={n} className="rounded-2xl border bg-paper-raised p-5">
+        <div key={n} className="rounded-xl border bg-paper-raised p-5">
           <div className="display text-[48px] leading-none tabular-nums">{n}</div>
           <p className="mt-2.5 text-[13px] leading-relaxed text-ink-muted">{t}</p>
         </div>
       ))}
-      <p className="col-span-3 -mt-1 text-[12.5px] text-ink-muted">
-        From the September 30 filings, public on November 16. They show quarter-end holdings only, not what either
-        manager held on November 5.
+      <p className="col-span-full -mt-1 text-[12.5px] text-ink-muted">
+        The public reports came out on November 16 and show what each manager held on September 30.
       </p>
     </section>
   )
@@ -120,18 +121,17 @@ function Stakes() {
 
 function WhyEachSide() {
   return (
-    <section aria-label="Why each side wants this" className="rounded-2xl border bg-paper-raised">
+    <section aria-label="Who benefits" className="rounded-xl border bg-paper-raised">
       <div className="px-6 pt-5">
-        <h3 className="display text-[26px]">Why each side says yes</h3>
-        <p className="mt-1 text-[13px] text-ink-muted">Everyone gives up at most one number.</p>
+        <h3 className="display text-[26px]">Who benefits</h3>
       </div>
       <div className="px-3 pt-3 pb-2">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="label-mono w-[22%] text-ink-muted">Side</TableHead>
-              <TableHead className="label-mono text-ink-muted">What it gets</TableHead>
-              <TableHead className="label-mono w-[28%] text-ink-muted">What it gives up</TableHead>
+              <TableHead className="label-mono w-[22%] text-ink-muted">Who</TableHead>
+              <TableHead className="label-mono text-ink-muted">Benefit</TableHead>
+              <TableHead className="label-mono w-[28%] whitespace-normal text-ink-muted">What they share</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -153,15 +153,16 @@ function WhyEachSide() {
 
 export function StoryPanel(_props: StoryPanelProps) {
   return (
-    <div className="mx-auto flex max-w-[1040px] flex-col gap-6 px-8 py-8">
+    <div className="mx-auto flex max-w-[1040px] flex-col gap-6 px-4 py-5 sm:px-8 sm:py-8">
       <header>
-        <p className="label-mono text-ink-muted">The story · autumn 2026</p>
-        <h2 className="display mt-3 max-w-[900px] text-[42px] text-balance">
-          The overlap was there on September 30. <em>Nobody could see it until November 16.</em>
+        <p className="label-mono text-ink-muted">Fall 2026</p>
+        <h2 className="display mt-3 max-w-[900px] text-[32px] text-balance sm:text-[42px]">
+          Two managers held the same stocks. The public found out weeks later.
         </h2>
       </header>
       <Timeline />
       <Stakes />
+      <OverlapHistory />
       <WhyEachSide />
     </div>
   )

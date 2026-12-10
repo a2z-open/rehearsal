@@ -19,7 +19,7 @@ export function Mark({ className }: { className?: string }) {
           <circle cx="12" cy="11" r="10" />
         </clipPath>
       </defs>
-      <circle cx="22" cy="11" r="10" fill="var(--lime)" clipPath="url(#mark-left)" />
+      <circle cx="22" cy="11" r="10" fill="var(--violet)" clipPath="url(#mark-left)" />
       <circle cx="12" cy="11" r="10" fill="none" stroke="currentColor" strokeWidth="1.2" />
       <circle cx="22" cy="11" r="10" fill="none" stroke="currentColor" strokeWidth="1.2" />
     </svg>
@@ -36,20 +36,20 @@ function RailItem({
       aria-checked={active}
       onClick={onSelect}
       className={cn(
-        'group relative flex h-9 w-full items-center gap-3 rounded-lg px-3 text-left transition-colors',
-        active ? 'bg-on-night/[0.07]' : 'hover:bg-on-night/[0.04]',
+        'group flex min-h-9 w-full items-center gap-2.5 rounded-lg px-3 py-1.5 text-left transition-colors',
+        active ? 'bg-violet-soft text-violet' : 'text-ink hover:bg-paper',
       )}
     >
       <span
         className={cn(
           'size-2 shrink-0 rounded-full border transition-colors',
-          active ? 'border-lime bg-lime' : 'border-on-night-muted/60 group-hover:border-on-night',
+          active ? 'border-violet bg-violet' : 'border-ink-muted/45 group-hover:border-violet',
         )}
       />
       <span className="min-w-0 flex-1">
-        <span className="flex items-baseline justify-between gap-2">
-          <span className={cn('truncate text-[14px] font-medium', active ? 'text-on-night' : 'text-on-night/80')}>{title}</span>
-          {tag && <span className="label-mono shrink-0 text-on-night-muted">{tag}</span>}
+        <span className="flex flex-wrap items-baseline gap-x-2">
+          <span className="text-[14px] font-medium">{title}</span>
+          {tag && <span className="label-mono shrink-0 text-ink-muted">{tag}</span>}
         </span>
       </span>
     </button>
@@ -60,18 +60,17 @@ export function Rail({
   managers, viewAs, onViewAs,
 }: { managers: Manager[]; viewAs: ViewAs; onViewAs: (v: ViewAs) => void }) {
   return (
-    <aside className="dark flex min-h-0 flex-col bg-night text-on-night">
-      <div className="flex items-center gap-3 px-5 pt-5 pb-6">
-        <Mark className="text-on-night" />
+    <aside className="min-w-0 border-b bg-paper-raised pb-3 lg:border-r lg:border-b-0">
+      <div className="flex items-center gap-2.5 px-4 pt-4 pb-3 lg:pb-6">
+        <Mark className="shrink-0 text-violet" />
         <div>
-          <div className="display text-[21px] leading-none">{PRODUCT_NAME}</div>
-          <div className="label-mono mt-2 text-on-night-muted">Count, not positions</div>
+          <div className="display text-[16px] leading-none font-semibold">{PRODUCT_NAME}</div>
         </div>
       </div>
 
       <div className="px-2">
-        <div className="label-mono px-3 pb-2 text-on-night-muted">View as</div>
-        <div role="radiogroup" aria-label="View as" className="flex flex-col gap-0.5">
+        <div className="label-mono px-3 pb-2 text-ink-muted">View as</div>
+        <div role="radiogroup" aria-label="View as" className="grid grid-cols-2 gap-0.5 sm:grid-cols-4 lg:grid-cols-1">
           <RailItem
             active={viewAs === 'pension'}
             onSelect={() => onViewAs('pension')}
@@ -97,25 +96,24 @@ export function TopBar({
   title, subtitle, screen, onScreen, source, online, run,
 }: { title: string; subtitle: string; screen: Screen; onScreen: (s: Screen) => void; source: RunSource; online: boolean; run: Run }) {
   // Always says, in words, what kind of run the numbers on screen come from.
-  const kind =
-    run.state === 'idle' ? 'No run yet'
-    : run.mock || source === 'mock' ? 'Mock playback · not a real run'
-    : MODE_LABEL[run.mode] ?? run.mode
+  const kind = run.state === 'idle'
+    ? 'No run yet'
+    : run.mock || source === 'mock' ? 'Demo data' : MODE_LABEL[run.mode] ?? run.mode
   const live = source === 'api' && online
   return (
-    <header className="flex h-[52px] shrink-0 items-center justify-between gap-4 border-b bg-paper px-6">
-      <div className="flex min-w-0 items-baseline gap-2.5">
-        <h1 className="truncate text-[14px] font-medium">{title}</h1>
-        <span className="truncate text-[13px] text-ink-muted">{subtitle}</span>
+    <header className="flex min-h-[52px] flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b bg-paper-raised px-4 py-2 sm:px-6">
+      <div className="flex min-w-0 flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+        <h1 className="text-[14px] font-medium">{title}</h1>
+        <span className="text-[13px] text-ink-muted">{subtitle}</span>
       </div>
-      <div className="flex shrink-0 items-center gap-4">
-        <span className="label-mono flex items-center gap-2 text-ink-muted" title="Where the run on screen comes from">
-          <span className={cn('size-1.5 rounded-full', live ? 'bg-ink' : 'border border-ink-muted')} />
+      <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
+        <span className="label-mono flex items-center gap-2 text-ink-muted" title="Source of these results">
+          <span className={cn('size-1.5 shrink-0 rounded-full', live ? 'bg-ink' : 'border border-ink-muted')} />
           {kind}
-          {source === 'api' && !online && ' · engine not answering'}
+          {source === 'api' && !online && ' · connection lost'}
         </span>
         <ToggleGroup
-          aria-label="Screen"
+          aria-label="Page"
           size="sm"
           spacing={0}
           variant="outline"
@@ -126,7 +124,7 @@ export function TopBar({
           }}
         >
           <ToggleGroupItem value="check" className="px-3">Check</ToggleGroupItem>
-          <ToggleGroupItem value="story" className="px-3">Story</ToggleGroupItem>
+          <ToggleGroupItem value="story" className="px-3">Why it matters</ToggleGroupItem>
         </ToggleGroup>
       </div>
     </header>

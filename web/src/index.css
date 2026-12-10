@@ -3,8 +3,6 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
-@import "@fontsource-variable/newsreader/opsz.css";
-@import "@fontsource-variable/newsreader/opsz-italic.css";
 
 /* Any element inside a .dark container uses the night palette. Dark panels are how the app marks
    "encrypted / sealed" surfaces, so `dark` is a scope here, not a user preference. */
@@ -13,8 +11,7 @@
 @theme inline {
     --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
     --font-mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', monospace;
-    --font-serif: 'Newsreader Variable', 'Iowan Old Style', Georgia, serif;
-    --font-heading: var(--font-serif);
+    --font-heading: ui-sans-serif, system-ui, sans-serif;
 
     /* Overlap Check palette */
     --color-paper: var(--paper);
@@ -26,7 +23,10 @@
     --color-night-raised: var(--night-raised);
     --color-on-night: var(--on-night);
     --color-on-night-muted: var(--on-night-muted);
-    --color-lime: var(--lime);
+    --color-violet: var(--violet);
+    --color-violet-soft: var(--violet-soft);
+    --color-success: var(--success);
+    --color-success-soft: var(--success-soft);
     --color-cobalt: var(--cobalt);
     --color-sky: var(--sky);
     --color-coral: var(--coral);
@@ -77,22 +77,22 @@
 }
 
 :root {
-    /* Paper: the committee's desk. Everything the pension may read sits on paper. */
-    --paper: #f8f1e7;
-    --paper-raised: #fff9f2;
-    --paper-sunk: #efe6d8;
-    --ink: #141900;
-    --ink-muted: #626554;
-    /* Night: sealed, encrypted, or outside the pension's sight. */
-    --night: #121410;
-    --night-raised: #1c1f17;
-    --on-night: #fff9f2;
-    --on-night-muted: #93958a;
-    /* Signals. Lime = done and valid. Cobalt = encrypted, in flight. Coral = the committee must review. */
-    --lime: #c8fa00;
-    --cobalt: #000bff;
-    --sky: #a9d5f5;
-    --coral: #e8452c;
+    --paper: #f5f7fb;
+    --paper-raised: #ffffff;
+    --paper-sunk: #edf1f8;
+    --ink: #10243e;
+    --ink-muted: #536580;
+    --night: #121e3b;
+    --night-raised: #1c2b50;
+    --on-night: #f5f6ff;
+    --on-night-muted: #b7c3df;
+    --violet: #5136ee;
+    --violet-soft: #eeebff;
+    --cobalt: #6157de;
+    --sky: #c9e4ff;
+    --coral: #b74233;
+    --success: #126847;
+    --success-soft: #e7f8ef;
 
     --background: var(--paper);
     --foreground: var(--ink);
@@ -100,7 +100,7 @@
     --card-foreground: var(--ink);
     --popover: var(--paper-raised);
     --popover-foreground: var(--ink);
-    --primary: var(--ink);
+    --primary: var(--violet);
     --primary-foreground: var(--paper-raised);
     --secondary: var(--paper-sunk);
     --secondary-foreground: var(--ink);
@@ -109,23 +109,23 @@
     --accent: var(--paper-sunk);
     --accent-foreground: var(--ink);
     --destructive: var(--coral);
-    --border: rgb(20 25 0 / 13%);
-    --input: rgb(20 25 0 / 18%);
-    --ring: rgb(20 25 0 / 45%);
+    --border: #dce4ef;
+    --input: #cad5e5;
+    --ring: var(--violet);
     --chart-1: var(--ink);
     --chart-2: var(--cobalt);
     --chart-3: var(--sky);
-    --chart-4: var(--lime);
+    --chart-4: var(--success);
     --chart-5: var(--coral);
-    --radius: 0.75rem;
-    --sidebar: var(--night);
-    --sidebar-foreground: var(--on-night);
-    --sidebar-primary: var(--lime);
-    --sidebar-primary-foreground: var(--ink);
-    --sidebar-accent: var(--night-raised);
-    --sidebar-accent-foreground: var(--on-night);
-    --sidebar-border: rgb(255 249 242 / 10%);
-    --sidebar-ring: var(--lime);
+    --radius: 0.625rem;
+    --sidebar: var(--paper-raised);
+    --sidebar-foreground: var(--ink);
+    --sidebar-primary: var(--violet);
+    --sidebar-primary-foreground: var(--paper-raised);
+    --sidebar-accent: var(--violet-soft);
+    --sidebar-accent-foreground: var(--violet);
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--violet);
 }
 
 .dark {
@@ -135,18 +135,18 @@
     --card-foreground: var(--on-night);
     --popover: var(--night-raised);
     --popover-foreground: var(--on-night);
-    --primary: var(--lime);
+    --primary: #ad9fff;
     --primary-foreground: var(--ink);
-    --secondary: rgb(255 249 242 / 8%);
+    --secondary: rgb(232 236 255 / 8%);
     --secondary-foreground: var(--on-night);
-    --muted: rgb(255 249 242 / 7%);
+    --muted: rgb(232 236 255 / 7%);
     --muted-foreground: var(--on-night-muted);
-    --accent: rgb(255 249 242 / 9%);
+    --accent: rgb(232 236 255 / 9%);
     --accent-foreground: var(--on-night);
     --destructive: #ff6a4d;
-    --border: rgb(255 249 242 / 11%);
-    --input: rgb(255 249 242 / 16%);
-    --ring: rgb(200 250 0 / 55%);
+    --border: rgb(232 236 255 / 11%);
+    --input: rgb(232 236 255 / 16%);
+    --ring: #ad9fff;
     color: var(--on-night);
 }
 
@@ -163,10 +163,9 @@
     body {
         @apply bg-background text-foreground;
         font-weight: 450;
-        overflow: hidden; /* an application: the window does not scroll, panes do */
     }
     ::selection {
-        background: var(--lime);
+        background: var(--violet-soft);
         color: var(--ink);
     }
     :focus-visible {
@@ -175,13 +174,23 @@
     }
 }
 
-/* Serif display: light weight, tight tracking, italics carry the emphasis. */
+/* Display type for headings and large values. */
 @utility display {
-    font-family: var(--font-serif);
-    font-weight: 300;
-    font-optical-sizing: auto;
-    letter-spacing: -0.045em;
-    line-height: 1.03;
+    font-family: var(--font-heading);
+    font-weight: 550;
+    letter-spacing: -0.04em;
+    line-height: 1.12;
+}
+
+/* The color field fades before it reaches the recommendation text. */
+@utility result-gradient {
+    background-color: var(--paper-raised);
+    background-image:
+        linear-gradient(100deg, #fff 25%, rgb(255 255 255 / 94%) 49%, transparent 74%),
+        radial-gradient(ellipse at 100% 5%, #ffbc7e 0%, transparent 43%),
+        radial-gradient(ellipse at 92% 85%, #e9a8f8 0%, transparent 50%),
+        radial-gradient(ellipse at 73% 20%, #aeb5ff 0%, transparent 52%),
+        linear-gradient(135deg, #fff 32%, #d4e5ff);
 }
 
 /* Small mono labels in sentence case: who does a step, what a field is. */
@@ -203,7 +212,7 @@
 
 /* A faint dot grid: the same slots the encrypted files are made of. */
 @utility dot-grid {
-    background-image: radial-gradient(rgb(20 25 0 / 9%) 1px, transparent 1.2px);
+    background-image: radial-gradient(rgb(81 54 238 / 12%) 1px, transparent 1.2px);
     background-size: 12px 12px;
 }
 

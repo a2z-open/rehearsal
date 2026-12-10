@@ -17,9 +17,9 @@ const buttonVariants = cva(
         destructive:
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
         link: "text-primary underline-offset-4 hover:underline",
-        // Overlap Check: the one primary action of a screen (lime pill, ink text).
+        // Overlap Check primary action.
         signal:
-          "rounded-full bg-lime font-semibold text-ink hover:bg-[color-mix(in_oklch,var(--lime),var(--ink)_10%)] disabled:opacity-70",
+          "rounded-md bg-violet font-semibold text-white hover:bg-violet/90 disabled:opacity-70",
       },
       size: {
         default:

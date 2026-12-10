@@ -358,3 +358,25 @@ export function formatSeconds(seconds: number | null | undefined): string {
 }
 
 export const MODE_LABEL: Record<RunMode, string> = { fog: 'Fog', sim: 'Simulator', replay: 'Replay' }
+
+
+const STEP_LABEL: Record<StepId, string> = {
+  keygen: 'Create the pension’s keys',
+  encrypt: 'Encrypt each manager’s list',
+  send: 'Send the encrypted lists',
+  compute: 'Compare the lists while encrypted',
+  decrypt: 'Unlock the counts',
+}
+
+export function stepLabel(step: RunStep): string {
+  return STEP_LABEL[step.id] ?? step.label
+}
+
+export function runFailureMessage(run: Run): string {
+  const error = run.error ?? ''
+  if (error.startsWith('Another run ')) return 'A check is already running. Wait for it to finish.'
+  if (error.startsWith('No saved Fog run')) return 'There’s no saved Fog run to replay yet. Choose another mode.'
+  if (error.includes('gave no result within')) return 'A step took too long. Try running the check again.'
+  if (error.startsWith('missing program ')) return 'A tool needed for this check is missing. Ask whoever set up this app to check the installation.'
+  return 'Try running the check again.'
+}

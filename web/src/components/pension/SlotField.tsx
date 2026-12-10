@@ -28,13 +28,13 @@ function mulberry32(seed: number): () => number {
 
 // colour, cumulative share
 const SEALED: [string, number][] = [
-  ['rgba(255,249,242,0.12)', 0.52],
-  ['rgba(255,249,242,0.6)', 0.7],
-  ['#a9d5f5', 0.82],
-  ['#4a55ff', 0.93],
-  ['#c8fa00', 1],
+  ['rgba(232,236,255,0.12)', 0.52],
+  ['rgba(232,236,255,0.6)', 0.7],
+  ['#a9d5ff', 0.82],
+  ['#a897ff', 0.93],
+  ['#f5abdf', 1],
 ]
-const IDLE = 'rgba(255,249,242,0.1)'
+const IDLE = 'rgba(232,236,255,0.1)'
 
 export function SlotField({
   seed, state, cols = 44, rows = 7, className,
@@ -95,10 +95,10 @@ export function SlotField({
       role="img"
       aria-label={
         state === 'sealed'
-          ? 'Encrypted file. Unreadable without the pension’s secret key.'
+          ? 'Encrypted file. Only the pension’s secret key can unlock it.'
           : state === 'working'
-            ? 'Encrypting on the manager’s machine.'
-            : 'Not encrypted yet.'
+            ? 'The manager is encrypting the file.'
+            : 'File is not encrypted yet.'
       }
       className={cn('block w-full', className)}
     />
