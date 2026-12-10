@@ -1,9 +1,11 @@
 """Plaintext twin: the answer the encrypted run is checked against.
 
-Counts shared top-ten slots per pair, in the order of data/managers.json "pairs",
-and writes out/twin.json.  Shared stock names go to the terminal only, never to a file.
+Counts shared top-ten slots per pair, in the order of the managers file's "pairs",
+and writes the counts.  Shared stock names go to the terminal only, never to a file.
 
-Usage: python3 twin/twin.py
+Usage: python3 twin/twin.py [managers_file [output_file]]
+  python3 twin/twin.py                              data/managers.json -> out/twin.json
+  python3 twin/twin.py data/managers_june.json      -> out/twin_june.json
 """
 import json
 import os
@@ -24,9 +26,11 @@ def twin(managers):
 
 
 def main():
-    # Optional: twin.py data/managers_june.json out/twin_june.json
     src = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "data", "managers.json")
-    dst = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, "out", "twin.json")
+    # Output name follows the input (managers_june.json -> out/twin_june.json), so a June
+    # run never overwrites the September answer key in out/twin.json.
+    default_dst = os.path.join(ROOT, "out", os.path.basename(src).replace("managers", "twin", 1))
+    dst = sys.argv[2] if len(sys.argv) > 2 else default_dst
     managers = json.load(open(src))
     for m in managers["managers"]:  # the encoding needs ten distinct slots per manager
         if len({p["slot"] for p in m["top10"]}) != 10:

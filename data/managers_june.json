@@ -20,14 +20,12 @@
       "tiger"
     ]
   ],
-  "slots_from": "Q3 2026 public list, so each stock keeps its September slot",
   "managers": [
     {
       "id": "altimeter",
       "name": "Altimeter Capital Management",
       "short": "Altimeter",
       "role": "candidate",
-      "accession": "0001541617-26-000008",
       "reported_longs_usd": 9829676383,
       "top10": [
         {
@@ -117,7 +115,6 @@
       "name": "Tiger Global Management",
       "short": "Tiger Global",
       "role": "current",
-      "accession": "0000919574-26-005427",
       "reported_longs_usd": 23981506027,
       "top10": [
         {
@@ -207,7 +204,6 @@
       "name": "Coatue Management",
       "short": "Coatue",
       "role": "current",
-      "accession": "0000919574-26-005478",
       "reported_longs_usd": 48629053706,
       "top10": [
         {

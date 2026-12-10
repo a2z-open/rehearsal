@@ -46,4 +46,22 @@ xml = b"""<informationTable xmlns="x"><infoTable><nameOfIssuer>NVIDIA CORPORATIO
 <cusip>000000000</cusip><value>9</value></infoTable></informationTable>"""
 assert top_ten(xml) == [("67066G104", 5, "NVIDIA CORPORATION")], top_ten(xml)
 assert not ETF_ISSUER.search("NVIDIA CORPORATION") and not ETF_ISSUER.search("META PLATFORMS INC")
+
+# June 30 comparison: counts, shape, labels, and the twin.py default output path
+import subprocess  # noqa: E402
+from build_june import label_for  # noqa: E402
+
+june = json.load(open(os.path.join(ROOT, "data", "managers_june.json")))
+assert [row["count"] for row, _ in twin(june)] == [5, 2, 6]
+assert set(june) == set(managers)                                # same top-level keys
+assert all(set(a) == set(b) for a, b in zip(june["managers"], managers["managers"]))
+assert label_for("x", "NEW FORTRESS ENERGY INC", {}) == "New Fortress Energy"  # inner words kept
+assert label_for("x", "A10 NETWORKS INC", {}) == "A10 Networks"
+assert label_for("x", "CAPITAL ONE FINL CORP", {}) == "Capital One Finl"
+sept_twin = os.path.join(ROOT, "out", "twin.json")
+before = open(sept_twin).read() if os.path.exists(sept_twin) else None
+subprocess.run([sys.executable, os.path.join(ROOT, "twin", "twin.py"),
+                os.path.join(ROOT, "data", "managers_june.json")], check=True, capture_output=True)
+assert (open(sept_twin).read() if os.path.exists(sept_twin) else None) == before  # Sept key untouched
+assert [p["count"] for p in json.load(open(os.path.join(ROOT, "out", "twin_june.json")))["pairs"]] == [5, 2, 6]
 print("ok")
