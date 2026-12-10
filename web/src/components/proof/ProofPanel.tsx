@@ -186,7 +186,7 @@ function Answers({ run, managers }: { run: Run; managers: Manager[] }) {
           <Table className="table-fixed text-[12.5px]">
             <TableHeader>
               <TableRow>
-                <TableHead className="h-8 px-1 text-[12px] font-medium text-ink-muted">Managers</TableHead>
+                <TableHead className="h-8 px-1 text-[12px] font-medium whitespace-normal text-ink-muted">Hedge funds</TableHead>
                 <TableHead className="h-8 w-[27%] px-1 text-right text-[12px] font-medium whitespace-normal wrap-anywhere text-ink-muted">Check</TableHead>
                 <TableHead className="h-8 w-[21%] px-1 text-right text-[12px] font-medium whitespace-normal wrap-anywhere text-ink-muted">Reports</TableHead>
                 <TableHead className="h-8 w-[23%] px-1 text-right text-[12px] font-medium whitespace-normal wrap-anywhere text-ink-muted">Difference</TableHead>

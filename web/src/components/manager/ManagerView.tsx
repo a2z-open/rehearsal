@@ -84,7 +84,7 @@ function PrivateList({
         </Table>
       </div>
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-t px-4 py-3.5 sm:px-6 text-[12.5px] text-ink-muted">
-        <span>All managers use the same stock IDs.</span>
+        <span>All hedge funds use the same stock IDs.</span>
         <PositionsTotal positions={positions} />
       </div>
     </section>
@@ -147,7 +147,7 @@ function EncryptedFile({ manager, run, hoveredSlot }: { manager: Manager; run: R
         ))}
       </dl>
       <p className="mt-4 border-t border-on-night/10 pt-3.5 text-[12.5px] leading-relaxed text-on-night-muted">
-        Each stock has a place in the file. The manager marks its top 10 stocks, then encrypts the file.
+        Each stock has a place in the file. The hedge fund marks its top 10 stocks, then encrypts the file.
         Only the pension’s secret key could unlock it.
       </p>
     </section>
@@ -189,7 +189,7 @@ function Flow({ manager, managers }: { manager: Manager; managers: Manager[] }) 
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-[13px] leading-relaxed text-ink-muted">Each count shows how many stocks the managers share. Stock names and values stay private.</p>
+        <p className="mt-3 text-[13px] leading-relaxed text-ink-muted">Each count shows how many stocks the hedge funds share. Stock names and values stay private.</p>
       </div>
     </section>
   )
@@ -219,8 +219,8 @@ export function ManagerView({ manager, run, managers }: ManagerViewProps) {
         </h2>
         <p className="mt-3.5 max-w-[70ch] text-[14.5px] leading-relaxed text-ink-muted">
           {candidate
-            ? 'Show how much your holdings differ from the managers the pension already invests with.'
-            : 'Help the pension compare its managers while keeping your stock list private.'}
+            ? 'Show how much your holdings differ from the hedge funds the pension already invests with.'
+            : 'Help the pension compare its hedge funds while keeping your stock list private.'}
         </p>
       </header>
       </Reveal>

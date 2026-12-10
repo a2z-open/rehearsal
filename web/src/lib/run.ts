@@ -89,10 +89,10 @@ export type RunSource = 'api' | 'mock'
 export const PRODUCT_NAME = 'Umbra'
 
 export const MANAGER_ROLE_LABEL: Record<Manager['role'], string> = {
-  candidate: 'Manager being considered',
-  current: 'Manager we already invest with',
+  candidate: 'Hedge fund being considered',
+  current: 'Hedge fund we already invest with',
 }
-export const CURRENT_MANAGERS_LABEL = 'Managers we already invest with'
+export const CURRENT_MANAGERS_LABEL = 'Hedge funds we already invest with'
 
 export const STEP_ORDER: StepId[] = ['keygen', 'encrypt', 'send', 'compute', 'decrypt']
 
@@ -368,7 +368,7 @@ export const MODE_LABEL: Record<RunMode, string> = { fog: 'Fog', sim: 'Simulator
 
 const STEP_LABEL: Record<StepId, string> = {
   keygen: 'Create the pension’s keys',
-  encrypt: 'Encrypt each manager’s list',
+  encrypt: 'Encrypt each hedge fund’s list',
   send: 'Send the encrypted lists',
   compute: 'Compare the lists while encrypted',
   decrypt: 'Unlock the counts',

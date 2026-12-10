@@ -12,7 +12,7 @@ export function OverlapHistory() {
     <figure className="rounded-xl border bg-paper-raised p-4 sm:p-6">
       <figcaption>
         <h3 className="display text-[26px]">How overlap changed from June to September</h3>
-        <p className="mt-2 text-sm text-ink-muted">Shared stocks out of each manager’s top 10, based on public reports.</p>
+        <p className="mt-2 text-sm text-ink-muted">Shared stocks out of each hedge fund’s top 10, based on public reports.</p>
       </figcaption>
 
       <div className="mt-4 grid gap-3 md:grid-cols-3">

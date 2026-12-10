@@ -169,7 +169,7 @@ export function SlotField({
         state === 'sealed'
           ? 'Encrypted file. Only the pension’s secret key can unlock it.'
           : state === 'working'
-            ? 'The manager is encrypting the file.'
+            ? 'The hedge fund is encrypting the file.'
             : 'File is not encrypted yet.'
       }
       className={cn('block w-full', className)}

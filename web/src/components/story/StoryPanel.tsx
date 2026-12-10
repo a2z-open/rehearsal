@@ -33,13 +33,13 @@ const MOMENTS: Moment[] = [
   {
     date: 'November 5, 2026',
     title: 'Stock prices drop',
-    body: 'When both managers hold the same stock, a drop in its price can hurt both investments.',
+    body: 'When both hedge funds hold the same stock, a drop in its price can hurt both investments.',
     tone: 'selloff',
   },
   {
     date: 'November 16, 2026',
     title: 'The reports go public',
-    body: 'Anyone can now count the stocks the managers share. The price drop was 11 days earlier.',
+    body: 'Anyone can now count the stocks the hedge funds share. The price drop was 11 days earlier.',
     tone: 'public',
   },
 ]
@@ -54,11 +54,11 @@ const SIDES: { side: string; gets: string; gives: string }[] = [
   {
     side: 'Pension',
     gets: 'Check for shared stocks before deciding whether to invest. Review a proposed investment if 6 or more of the top 10 stocks are the same.',
-    gives: 'A public key the managers use to encrypt their lists.',
+    gives: 'A public key the hedge funds use to encrypt their lists.',
   },
   {
     side: MANAGER_ROLE_LABEL.candidate,
-    gets: 'A low count shows that its top holdings differ from those of a manager the pension already invests with.',
+    gets: 'A low count shows that its top holdings differ from those of a hedge fund the pension already invests with.',
     gives: 'An encrypted stock list.',
   },
   {
@@ -93,7 +93,7 @@ function Timeline() {
       <div className="mt-6 flex items-center gap-3 rounded-lg bg-violet-soft px-4 py-3 text-ink">
         <span className="h-[5px] w-8 shrink-0 rounded-full bg-violet" aria-hidden="true" />
         <p className="text-[13.5px] leading-snug">
-          <span className="font-semibold">{PRODUCT_NAME}</span> can count shared stocks before the managers publish their reports.
+          <span className="font-semibold">{PRODUCT_NAME}</span> can count shared stocks before the hedge funds publish their reports.
         </p>
       </div>
     </section>
@@ -124,7 +124,7 @@ function Stakes() {
         </Reveal>
       ))}
       <p className="col-span-full -mt-1 text-[12.5px] text-ink-muted">
-        The public reports came out on November 16 and show what each manager held on September 30.
+        The public reports came out on November 16 and show what each hedge fund held on September 30.
       </p>
     </section>
   )
@@ -169,7 +169,7 @@ export function StoryPanel(_props: StoryPanelProps) {
       <header>
         <p className="label-mono text-ink-muted">Fall 2026</p>
         <h2 className="display mt-3 max-w-[900px] text-[32px] text-balance sm:text-[42px]">
-          Two managers held the same stocks. The public found out weeks later.
+          Two hedge funds held the same stocks. The public found out weeks later.
         </h2>
       </header>
       </Reveal>

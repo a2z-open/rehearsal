@@ -19,8 +19,8 @@ export default function App() {
   const manager = managers.find((m) => m.id === viewAs)
   const title = manager ? manager.name : 'Pension'
   const subtitle = manager
-    ? 'This manager’s own holdings'
-    : 'Shows how many stocks the managers share'
+    ? 'This hedge fund’s own holdings'
+    : 'Shows how many stocks the hedge funds share'
 
   return (
     <TooltipProvider>

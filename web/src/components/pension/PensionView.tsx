@@ -57,7 +57,7 @@ function Decision({
     }[run.state]
 
     const message = {
-      idle: `Compare ${candidate.name}’s 10 largest holdings with the top 10 for each manager we already invest with.`,
+      idle: `Compare ${candidate.name}’s 10 largest holdings with the top 10 for each hedge fund we already invest with.`,
       running: 'The results will appear here when the check finishes.',
       failed: runFailureMessage(run),
     }[run.state]
@@ -75,7 +75,7 @@ function Decision({
       <section role="status" className="rounded-xl border bg-paper-raised p-5 sm:p-7">
         <h2 className="display text-[32px] sm:text-[42px]">No review needed</h2>
         <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-          {candidate.name} shares {run.review_at - 1} or fewer of its top 10 stocks with each manager we already invest with. The
+          {candidate.name} shares {run.review_at - 1} or fewer of its top 10 stocks with each hedge fund we already invest with. The
           investment goes ahead as normal. At {run.review_at} or more, the committee would review it first.
         </p>
       </section>
