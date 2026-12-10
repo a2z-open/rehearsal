@@ -7,6 +7,7 @@ Usage: python3 twin/twin.py
 """
 import json
 import os
+import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -23,17 +24,20 @@ def twin(managers):
 
 
 def main():
-    managers = json.load(open(os.path.join(ROOT, "data", "managers.json")))
+    # Optional: twin.py data/managers_june.json out/twin_june.json
+    src = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "data", "managers.json")
+    dst = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, "out", "twin.json")
+    managers = json.load(open(src))
     for m in managers["managers"]:  # the encoding needs ten distinct slots per manager
         if len({p["slot"] for p in m["top10"]}) != 10:
             raise SystemExit(f"{m['id']}: top10 must hold ten distinct slots")
     rows = twin(managers)
     for row, shared in rows:
         print(f"{row['a']:>10} x {row['b']:<8} {row['count']}  ({', '.join(shared)})")
-    os.makedirs(os.path.join(ROOT, "out"), exist_ok=True)
-    with open(os.path.join(ROOT, "out", "twin.json"), "w") as f:
+    os.makedirs(os.path.dirname(os.path.abspath(dst)), exist_ok=True)
+    with open(dst, "w") as f:
         json.dump({"pairs": [row for row, _ in rows]}, f, indent=2)
-    print("wrote out/twin.json")
+    print(f"wrote {os.path.relpath(dst, ROOT)}")
 
 
 if __name__ == "__main__":

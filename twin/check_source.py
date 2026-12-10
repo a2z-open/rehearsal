@@ -44,6 +44,11 @@ def slot_index(raw, want_sha):
 
 def top_ten(xml_bytes):
     """Returns [(cusip, value, issuer)] ranked per the fixture's rule."""
+    return ranked(xml_bytes)[:10]
+
+
+def ranked(xml_bytes):
+    """Every eligible holding as [(cusip, value, issuer)], ranked per the fixture's rule."""
     root = ET.fromstring(xml_bytes)
     ns = {"n": root.tag.split("}")[0].strip("{")} if root.tag.startswith("{") else {"n": ""}
     q = (lambda t: f"n:{t}") if ns["n"] else (lambda t: t)
@@ -59,8 +64,8 @@ def top_ten(xml_bytes):
         cusip = get("cusip").upper()
         value[cusip] += int(float(get("value")))
         issuer.setdefault(cusip, get("nameOfIssuer"))
-    ranked = sorted(value.items(), key=lambda kv: (-kv[1], kv[0]))[:10]
-    return [(c, v, issuer[c]) for c, v in ranked]
+    order = sorted(value.items(), key=lambda kv: (-kv[1], kv[0]))
+    return [(c, v, issuer[c]) for c, v in order]
 
 
 def main():
