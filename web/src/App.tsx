@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 
 import { ManagerView } from '@/components/manager/ManagerView'
+import { PensionView } from '@/components/pension/PensionView'
 import { ProofPanel } from '@/components/proof/ProofPanel'
 import { RunDetails } from '@/components/shell/RunDetails'
 import { Rail, TopBar } from '@/components/shell/Shell'
@@ -33,7 +34,7 @@ export default function App() {
 
   return (
     <TooltipProvider>
-      <div className="grid min-h-dvh bg-background lg:grid-cols-[216px_minmax(0,1fr)]">
+      <div className="grid min-h-dvh bg-background lg:grid-cols-[272px_minmax(0,1fr)]">
         <Rail managers={managers} viewAs={viewAs} onViewAs={(view) => {
           setViewAs(view)
           setScreen('check')
@@ -53,10 +54,16 @@ export default function App() {
               </div>
             </>
           ) : (
-            <div className="mx-auto max-w-[1180px] px-4 sm:px-8">
-              <UmbraCheck run={run} online={online} start={start} managers={managers} />
-              <UmbraFlow />
-            </div>
+            <>
+              <div className="mx-auto max-w-[1180px] px-4 sm:px-8">
+                <UmbraCheck run={run} online={online} start={start} managers={managers} />
+              </div>
+              {/* the decision, the comparison cards and the run details, under the 3D check */}
+              <PensionView run={run} managers={managers} start={start} onStory={() => switchPage('story')} />
+              <div className="mx-auto max-w-[1180px] px-4 sm:px-8">
+                <UmbraFlow />
+              </div>
+            </>
           )}
         </main>
       </div>

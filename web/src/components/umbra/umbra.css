@@ -11,7 +11,7 @@
   font-family: var(--ux-sans);
 }
 .ux button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-.ux-panel { position: relative; margin: 3rem 0 6.5rem; height: clamp(600px, calc(100dvh - 8.5rem), 780px); }
+.ux-panel { position: relative; margin: 4rem 0 10rem; height: clamp(600px, calc(100dvh - 8.5rem), 780px); }
 .ux-screen { position: absolute; inset: 0; border-radius: 22px; overflow: hidden; background: #fff; border: 1px solid var(--ux-line-strong);
   box-shadow: 0 40px 100px -50px rgba(10, 10, 10, .35); }
 .ux-stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
@@ -66,16 +66,16 @@
 .ux-proof dt { color: var(--ux-muted); }
 .ux-proof dd { font-family: var(--ux-mono); font-variant-numeric: tabular-nums; }
 .ux-badge { font-family: var(--ux-sans); font-weight: 600; }
-.ux-chip { position: absolute; z-index: 3; background: #fff; border: 1px solid var(--ux-line-strong); border-radius: 14px; padding: .85rem 1.05rem; box-shadow: 0 20px 50px -24px rgba(10, 10, 10, .35); min-width: 13rem; }
-.ux-chip dt { font-family: var(--ux-mono); font-size: .8125rem; color: var(--ux-muted); }
-.ux-chip dd { margin-top: .2rem; font-size: 1.6rem; font-weight: 400; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.ux-split { margin-top: .55rem; display: flex; height: 4px; gap: 2px; }
+.ux-chip { position: absolute; z-index: 3; background: #fff; border: 1px solid var(--ux-line-strong); border-radius: 18px; padding: 1.4rem 1.7rem; box-shadow: 0 20px 50px -24px rgba(10, 10, 10, .35); min-width: 21rem; }
+.ux-chip dt { font-family: var(--ux-mono); font-size: 1rem; color: var(--ux-muted); }
+.ux-chip dd { margin-top: .35rem; font-size: 2.75rem; line-height: 1.1; font-weight: 400; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.ux-split { margin-top: .9rem; display: flex; height: 6px; gap: 3px; }
 .ux-split i { background: var(--ux-ink); border-radius: 1px; opacity: .25; }
 .ux-split i.big { opacity: 1; }
-.ux-note { margin-top: .35rem; font-size: .8125rem; color: var(--ux-muted); }
+.ux-note { margin-top: .5rem; font-size: 1rem; color: var(--ux-muted); }
 .ux-note.ok { color: var(--ux-ink); }
-.ux-time { top: -2.3rem; left: 50%; transform: translateX(-50%); }
-.ux-err { bottom: -5.2rem; right: 3rem; }
+.ux-time { top: -3.2rem; left: 50%; transform: translateX(-50%); }
+.ux-err { bottom: -8.5rem; right: 3rem; }
 .rm .ux-strip, .rm .ux-run, .rm .ux-bar i { transition: none; }
 .rm .ux-step.running .ux-bar i { animation: none; left: 0; width: 100%; opacity: .6; }
 

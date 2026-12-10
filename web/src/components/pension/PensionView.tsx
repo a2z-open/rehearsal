@@ -35,7 +35,7 @@ function SealedFile({ manager, run }: { manager: Manager; run: Run }) {
   const candidate = manager.role === 'candidate'
 
   return (
-    <div className="flex min-w-0 flex-col rounded-xl border border-on-night/10 bg-night-raised p-3">
+    <div className="dark flex min-w-0 flex-col rounded-xl border border-on-night/10 bg-night-raised p-3 text-on-night">
       <span className={cn('display text-[20px]', candidate ? 'text-sky' : 'text-on-night')}>{manager.name}</span>
 
       <SlotField seed={file?.fingerprint ?? manager.id} state={state} rows={3} className="mt-3" />
@@ -191,9 +191,9 @@ export function PensionView({ run, managers, start, onStory }: PensionViewProps)
             onReplay={() => start('replay')}
           />
 
-          <section aria-label="Encrypted files" className="dark rounded-xl bg-night p-3 text-on-night sm:p-4">
+          <section aria-label="Encrypted files" className="rounded-xl border bg-white p-3 text-black sm:p-4">
             <h4 className="mb-3 text-sm font-semibold">Encrypted files</h4>
-            <p className="mb-3 max-w-prose text-sm text-on-night/80">
+            <p className="mb-3 max-w-prose text-sm">
               Each fund sends an encrypted list. The service compares the lists and sends the pension a count for each pair. The stock names stay private.
             </p>
             <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-2">

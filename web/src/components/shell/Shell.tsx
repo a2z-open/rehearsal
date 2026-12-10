@@ -51,22 +51,22 @@ function RailItem({
       title={hint}
       onClick={onSelect}
       className={cn(
-        'group flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors',
+        'group flex w-full items-center gap-3.5 rounded-lg px-3 py-3 text-left transition-colors',
         active ? 'bg-paper-sunk' : 'hover:bg-paper',
       )}
     >
       <span
         aria-hidden="true"
         className={cn(
-          'grid size-7 shrink-0 place-items-center rounded-md text-[12px] font-semibold transition-colors',
+          'grid size-11 shrink-0 place-items-center rounded-lg text-[14px] font-semibold transition-colors',
           active ? 'bg-violet text-white' : 'border bg-paper-raised text-ink-muted group-hover:text-ink',
         )}
       >
         {badge}
       </span>
       <span className="flex min-w-0 flex-col">
-        <span className="truncate text-[13.5px] leading-tight font-medium text-ink">{title}</span>
-        <span className="truncate text-[12px] leading-tight text-ink-muted">{tag}</span>
+        <span className="truncate text-[17px] leading-tight font-medium text-ink">{title}</span>
+        <span className="truncate text-[13.5px] leading-snug text-ink-muted">{tag}</span>
       </span>
     </button>
   )
@@ -84,14 +84,14 @@ export function Rail({
       </div>
 
       <div className="px-2 pt-1 lg:pt-4">
-        <div className="px-2 pb-1.5 text-[12px] font-medium text-ink-muted">View as</div>
-        <div role="radiogroup" aria-label="View as" className="grid grid-cols-2 gap-0.5 sm:grid-cols-4 lg:grid-cols-1">
+        <div className="px-3 pb-2 text-[13px] font-medium text-ink-muted">View as</div>
+        <div role="radiogroup" aria-label="View as" className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-1">
           <RailItem
             active={viewAs === 'pension'}
             onSelect={() => onViewAs('pension')}
             title="Pension"
             tag="Investment committee"
-            badge={<Landmark className="size-3.5" strokeWidth={2} />}
+            badge={<Landmark className="size-5" strokeWidth={2} />}
           />
           {managers.map((m) => {
             const Icon = FUND_ICON[m.id] ?? Briefcase
@@ -103,7 +103,7 @@ export function Rail({
                 title={m.name}
                 tag={RAIL_ROLE[m.role]}
                 hint={MANAGER_ROLE_LABEL[m.role]}
-                badge={<Icon className="size-3.5" strokeWidth={2} />}
+                badge={<Icon className="size-5" strokeWidth={2} />}
               />
             )
           })}
