@@ -9,3 +9,6 @@ out/*.log
 out/job.json
 node_modules/
 dist/
+out/run.json
+out/run.tmp
+out/twin.json

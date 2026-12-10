@@ -6,6 +6,13 @@ The name: in an eclipse, the umbra is where one body fully covers another. Umbra
 
 We are building a working three-minute demo, not a product. Submissions close at **2:50 PM**. Feature freeze is **2:30 PM**.
 
+## Engine status (updated 12:30)
+
+- The four encrypted programs are built. Local runs on the CPU and on the simulator return 6, 5 and 4, with all three pairs in one job.
+- The API is ready on the build Mac: `python3 run/serve.py`, then `POST /api/run` with `{"mode": "sim"}`. A simulator run takes under a second.
+- The Fog run is waiting on `fog login`.
+- `replay` returns a failed run with a clear message until the first good Fog run is saved.
+
 ## Do these two things first
 
 1. **Engine owner: run `fog login` now.** Nobody has logged in to the Fog yet, and "runs on the Fog" is the first judging criterion. Then run `./run/run_all.sh --mult` and check it prints 91 with a job ID.
@@ -74,6 +81,8 @@ One finished run, in the exact shape the live run will have. The UI reads this s
 | `total_seconds` | Wall time for the whole run. `null` until done. |
 | `pairs[]` | Per pair, in the order of `pairs` in `data/managers.json`: `a`, `b`, `decrypted` (the raw decrypted number), `count` (rounded), `twin` (the plaintext answer, which Engine copies from `out/twin.json`), `abs_error`, `match`. Empty until the decrypt step is done. |
 | `review_at` | The committee's rule. 6 in the demo. |
+| `pairs[].largest_slot` | Optional. The largest single slot the pension saw for that pair, for example 84319.73. It shows that one slot on its own is noise. |
+| `replay_of` | Only in `replay` mode: the `run_id` of the saved Fog run being played back. |
 
 ### The local API (Engine serves it on port 8787)
 
@@ -103,7 +112,7 @@ The UI polls `GET /api/run` twice a second. If the API is not reachable, the UI 
 - **The pension** learns one count per approved pair. It does not learn which stocks are shared.
 - **What we assume.** The evaluator and the pension do not work together. Everyone follows the protocol. A manager could lie about its top ten, and a real deployment would have its administrator or custodian sign the list.
 - **What the count itself reveals.** A count of 10 against a known list gives the list away, and someone could probe with made-up lists. So the evaluator accepts only signed-in managers, one snapshot per quarter, and only pairs both managers approved. In the demo this is a label on screen, not built.
-- **The demo's noise** is designed to be about 16,000 times larger than the 0 or 1 it hides, which leaves roughly a 1 in 10,000 chance of telling two candidate lists apart from one result. **These two numbers are design values and are not measured yet.** Do not put them in the pitch until Engine confirms them after the local check (Engine task 5). A real deployment would use a larger ciphertext to push the chance far lower. Say that if a judge asks. Do not claim more.
+- **The demo's noise** is about 16,000 times larger than the 0 or 1 it hides. Engine confirmed at 12:25 that this size fits and decodes: the largest single slot seen was about 84,000 against a limit of 131,072, and the slot totals came out within 0.000002 of 6, 5 and 4. From that noise size we calculate roughly a 1 in 10,000 chance of telling two candidate lists apart from one result. That figure is calculated, not measured. A real deployment would use a larger ciphertext to push the chance far lower. Say that if a judge asks. Do not claim more.
 
 ## Engine (on the build Mac)
 

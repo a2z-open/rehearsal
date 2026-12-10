@@ -1,0 +1,221 @@
+#!/usr/bin/env python3
+"""The Umbra pipeline: one encrypted check, from key generation to decrypted counts.
+
+Each party gets its own folder under out/work:
+  pension/        the keys. The only place sk.bin exists.
+  manager_<id>/   one manager's ten slots and its encrypted list.
+  evaluator/      the encrypted lists and the multiplication key. No secret key.
+
+The run is written to out/run.json after every change, in the shape of data/mock_run.json.
+"""
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+from contextlib import contextmanager
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+NB = Path(os.environ.get("NIOBIUM_CLIENT_DIR", ROOT.parent / "niobium-client"))
+BUILD = ROOT / "fhe" / "build"
+OUT = ROOT / "out"
+WORK = OUT / "work"
+RUN_FILE = OUT / "run.json"
+LAST_FOG = OUT / "last_fog_run.json"
+
+# How the server step runs in each mode. "fog" also wraps the command in `fog submit`.
+SERVER_FLAGS = {"fog": ["--hollow", "--target=FOG"], "sim": ["--hollow"], "sim-full": [], "cpu": ["--cpu"]}
+
+STEPS = [
+    ("keygen", "pension", "Pension makes its keys"),
+    ("encrypt", "managers", "Each manager encrypts its top ten"),
+    ("send", "evaluator", "Encrypted lists go to the evaluator"),
+    ("compute", "fog", "Fog compares the lists while they stay encrypted"),
+    ("decrypt", "pension", "Pension decrypts three counts"),
+]
+
+
+def load_managers():
+    return json.loads((ROOT / "data" / "managers.json").read_text())
+
+
+def new_run(mode, state="idle"):
+    return {
+        "run_id": time.strftime("%Y%m%d-%H%M%S"), "mode": mode, "state": state, "error": None, "job_id": None,
+        "steps": [{"id": i, "who": who, "label": label, "state": "waiting", "seconds": None} for i, who, label in STEPS],
+        "managers": [], "up_bytes": None, "down_bytes": None, "total_seconds": None,
+        "review_at": load_managers()["review_at"], "pairs": [], "max_abs_error": None,
+    }
+
+
+def write_run(run):
+    OUT.mkdir(exist_ok=True)
+    tmp = RUN_FILE.with_suffix(".tmp")
+    tmp.write_text(json.dumps(run, indent=2) + "\n")
+    os.replace(tmp, RUN_FILE)  # readers never see a half-written file
+
+
+def fog_cmd():
+    found = shutil.which("fog")
+    return [found] if found else [sys.executable, str(NB / "scripts" / "fog")]
+
+
+def call(cmd, log_name, on_line=None):
+    """Run one program inside out/work. Raises with the end of its output if it fails."""
+    proc = subprocess.Popen([str(c) for c in cmd], cwd=WORK, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    lines = []
+    for line in proc.stdout:
+        lines.append(line)
+        if on_line:
+            on_line(line)
+    code = proc.wait()
+    with open(OUT / f"{log_name}.log", "a") as log:
+        log.writelines(lines)
+    if code != 0:
+        tail = "".join(lines[-6:]).strip() or f"exit {code}"
+        raise RuntimeError(f"{Path(str(cmd[0])).name} failed: {tail}")
+    return "".join(lines)
+
+
+@contextmanager
+def timed(run, step_id, publish):
+    step = next(s for s in run["steps"] if s["id"] == step_id)
+    step["state"] = "running"
+    publish(run)
+    start = time.perf_counter()
+    try:
+        yield
+    except Exception:
+        step["state"] = "failed"
+        raise
+    step["seconds"] = round(time.perf_counter() - start, 3)
+    step["state"] = "done"
+    publish(run)
+
+
+def twin_counts(data):
+    """The plaintext answer per pair. Uses the Data role's twin when it exists."""
+    script = ROOT / "twin" / "twin.py"
+    if script.exists():
+        try:
+            subprocess.run([sys.executable, str(script)], cwd=ROOT, check=True, capture_output=True, timeout=60)
+            return {(p["a"], p["b"]): p["count"] for p in json.loads((OUT / "twin.json").read_text())["pairs"]}
+        except Exception as e:  # a broken twin script must not stop a run
+            print(f"twin/twin.py did not give counts ({e}); counting from data/managers.json", file=sys.stderr)
+    slots = {m["id"]: {t["slot"] for t in m["top10"]} for m in data["managers"]}
+    return {(a, b): len(slots[a] & slots[b]) for a, b in data["pairs"]}
+
+
+def run(mode, publish=write_run):
+    """One full run. Returns the finished run. A failure ends with state "failed" and the reason in "error"."""
+    data = load_managers()
+    ids = [m["id"] for m in data["managers"]]
+    result = new_run(mode, "running")
+    started = time.perf_counter()
+    try:
+        for name in ("keygen", "encrypt", "server", "decrypt"):
+            if not (BUILD / name).exists():
+                raise RuntimeError(f"missing program {BUILD / name}. Run fhe/build.sh first.")
+        shutil.rmtree(WORK, ignore_errors=True)
+        WORK.mkdir(parents=True)
+        for log in OUT.glob("*.log"):
+            log.unlink()
+
+        with timed(result, "keygen", publish):
+            call([BUILD / "keygen", "pension"], "keygen")
+
+        with timed(result, "encrypt", publish):
+            for m in data["managers"]:
+                home = WORK / f"manager_{m['id']}"
+                home.mkdir()
+                for f in ("cc.bin", "pk.bin"):  # public material only
+                    shutil.copy(WORK / "pension" / f, home)
+                (home / "top10.txt").write_text("".join(f"{t['slot']}\n" for t in m["top10"]))
+                call([BUILD / "encrypt", home.name, f"{home.name}/top10.txt"], "encrypt")
+                ct = (home / "ct.bin").read_bytes()
+                result["managers"].append({"id": m["id"], "ciphertext_bytes": len(ct), "fingerprint": hashlib.sha256(ct).hexdigest()[:8]})
+
+        with timed(result, "send", publish):
+            ev = WORK / "evaluator"
+            ev.mkdir()
+            # The encrypted lists go to the evaluator, never to the pension: the pension's key could open them.
+            for i in ids:
+                shutil.copy(WORK / f"manager_{i}" / "ct.bin", ev / f"ct_{i}.bin")
+            for f in ("cc.bin", "mk.bin"):
+                shutil.copy(WORK / "pension" / f, ev)
+            (ev / "pairs.txt").write_text("".join(f"{a} {b}\n" for a, b in data["pairs"]))
+            result["up_bytes"] = sum(f.stat().st_size for f in ev.glob("*.bin"))
+
+        with timed(result, "compute", publish):
+            server = [BUILD / "server", "evaluator", "evaluator/pairs.txt"] + SERVER_FLAGS[mode]
+            if mode == "fog":
+                server = fog_cmd() + ["submit"] + server
+
+            def watch(line):
+                job = re.search(r"\[fog\] assigned (\S+) ->", line)
+                if job:
+                    result["job_id"] = job.group(1)
+                    publish(result)
+
+            call(server, "server", watch)
+            if result["job_id"]:
+                got = subprocess.run(fog_cmd() + ["get", result["job_id"]], capture_output=True, text=True)
+                (OUT / "job.json").write_text(got.stdout)
+
+        with timed(result, "decrypt", publish):
+            answers = sorted(ev.glob("result_*.bin"))
+            for f in answers:
+                shutil.copy(f, WORK / "pension")
+            result["down_bytes"] = sum(f.stat().st_size for f in answers)
+            call([BUILD / "decrypt", "pension", "evaluator/pairs.txt", "counts.json"], "decrypt")
+
+        twin = twin_counts(data)
+        for p in json.loads((WORK / "counts.json").read_text())["pairs"]:
+            expected, got = twin[(p["a"], p["b"])], p["decrypted"]
+            result["pairs"].append({
+                "a": p["a"], "b": p["b"], "decrypted": round(got, 6), "count": round(got), "twin": expected,
+                "abs_error": float(f"{abs(got - expected):.2g}"), "match": abs(got - expected) < 0.01,
+                "largest_slot": round(p["largest_slot"], 2),  # one slot on its own is noise, not a 0 or 1
+            })
+        result["max_abs_error"] = max(p["abs_error"] for p in result["pairs"])
+        result["total_seconds"] = round(time.perf_counter() - started, 3)
+        result["state"] = "done"
+        if mode == "fog" and all(p["match"] for p in result["pairs"]):
+            LAST_FOG.write_text(json.dumps(result, indent=2) + "\n")
+    except Exception as e:
+        result["state"] = "failed"
+        result["error"] = str(e)
+    publish(result)
+    return result
+
+
+def replay(publish=write_run):
+    """Play the last good Fog run back with its real step times. Marked as a replay throughout."""
+    if not LAST_FOG.exists():
+        failed = new_run("replay", "failed")
+        failed["error"] = "No saved Fog run to replay yet."
+        publish(failed)
+        return failed
+    saved = json.loads(LAST_FOG.read_text())
+    result = new_run("replay", "running")
+    result["replay_of"] = saved["run_id"]
+    for step, old in zip(result["steps"], saved["steps"]):
+        step["state"] = "running"
+        if step["id"] == "compute":
+            result["job_id"] = saved["job_id"]
+        publish(result)
+        time.sleep(old["seconds"] or 0)
+        step["seconds"], step["state"] = old["seconds"], "done"
+        if step["id"] == "encrypt":
+            result["managers"] = saved["managers"]
+        if step["id"] == "send":
+            result["up_bytes"] = saved["up_bytes"]
+    for key in ("down_bytes", "pairs", "max_abs_error", "total_seconds"):
+        result[key] = saved[key]
+    result["state"] = "done"
+    publish(result)
+    return result
