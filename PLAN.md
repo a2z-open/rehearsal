@@ -97,6 +97,7 @@ One finished run, in the exact shape the live run will have. The UI reads this s
 | `state` | `idle`, `running`, `done`, or `failed`. `error` holds the message when failed. |
 | `job_id` | The Fog job ID. `null` until the Fog assigns one, and always `null` in `sim`. |
 | `steps[]` | Five steps in order: `keygen`, `encrypt`, `send`, `compute`, `decrypt`. Each has `who`, `label`, `state` (`waiting`, `running`, `done`, `failed`) and `seconds` (`null` until done). |
+| `steps[].parts` | Optional, and only on the `compute` step of a `fog` run or a replay of one: where that step's seconds went. A list of `{label, seconds}` in order: getting a Fog worker, recording the job, packing and uploading, and the Fog computing and sending the results back. The parts add up to the step's `seconds`. Show the labels as given. Absent in `sim` runs, failed runs and older saved runs. |
 | `managers[]` | Per manager: `ciphertext_bytes` and a short `fingerprint` of the encrypted file. |
 | `up_bytes`, `down_bytes` | In a `fog` run: bytes posted to the Fog, and bytes of encrypted results that came back. In a `sim` run nothing leaves the computer, so `up_bytes` is the size of the files in the evaluator's folder. |
 | `total_seconds` | Wall time for the whole run. `null` until done. |

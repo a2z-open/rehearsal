@@ -164,6 +164,21 @@ def call(cmd, log_name, on_line=None, limit_s=None, current=None):
     return "".join(lines)
 
 
+def fog_parts(seconds, start, marks):
+    """Where a Fog step's seconds went, from the moments its own lines arrived. The parts add up to the step.
+    Returns None unless every mark is there and in order, so a part is never guessed."""
+    try:
+        at = [marks[k] - start for k in ("assigned", "recorded", "uploaded")]
+    except KeyError:
+        return None
+    if not 0 <= at[0] <= at[1] <= at[2] <= seconds:
+        return None
+    first = [round(at[0], 3), round(at[1] - at[0], 3), round(at[2] - at[1], 3)]
+    labels = ["Asking for a Fog worker and getting one", "Recording the job on this computer",
+              "Packing and uploading the encrypted files", "Fog computes and sends the results back"]
+    return [{"label": label, "seconds": s} for label, s in zip(labels, first + [round(seconds - sum(first), 3)])]
+
+
 @contextmanager
 def timed(run, step_id, publish):
     step = next(s for s in run["steps"] if s["id"] == step_id)
@@ -252,12 +267,16 @@ def run(mode, publish=write_run):
             (ev / "pairs.txt").write_text("".join(f"{a} {b}\n" for a, b in data["pairs"]))
             result["up_bytes"] = sum(f.stat().st_size for f in ev.glob("*.bin"))
 
+        marks, compute_start = {}, time.perf_counter()
         with step("compute"):
             server = [BUILD / "server", "evaluator", "evaluator/pairs.txt"] + SERVER_FLAGS[mode]
             if mode == "fog":
                 server = fog_cmd() + ["submit"] + server
 
             def watch(line):
+                for mark, text in (("assigned", "[fog] assigned"), ("recorded", "Recording stopped"), ("uploaded", "upload complete")):
+                    if text in line:
+                        marks.setdefault(mark, time.perf_counter())
                 job = re.search(r"\[fog\] assigned (\S+) ->", line)
                 if job:
                     result["job_id"] = job.group(1)
@@ -271,6 +290,11 @@ def run(mode, publish=write_run):
             if result["job_id"]:  # the job record is bookkeeping: fetch it without making the run wait
                 with open(OUT / "job.json", "w") as record:
                     subprocess.Popen(fog_cmd() + ["get", result["job_id"]], stdout=record, stderr=subprocess.DEVNULL)
+
+        compute = next(s for s in result["steps"] if s["id"] == "compute")
+        parts = fog_parts(compute["seconds"], compute_start, marks) if mode == "fog" else None
+        if parts:  # optional: only a Fog run has these moments
+            compute["parts"] = parts
 
         with step("decrypt"):
             answers = sorted(ev.glob("result_*.bin"))
@@ -320,6 +344,8 @@ def replay(publish=write_run):
         publish(result)
         time.sleep(min(old["seconds"] or 0, REPLAY_STEP_CAP_S))
         step["seconds"], step["state"] = old["seconds"], "done"
+        if old.get("parts"):
+            step["parts"] = old["parts"]
         if step["id"] == "encrypt":
             result["managers"] = saved["managers"]
         if step["id"] == "send":
