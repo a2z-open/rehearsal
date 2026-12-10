@@ -1,0 +1,9 @@
+# keys, ciphertexts and traces stay on the machine that made them (sk.bin is the customer's secret key)
+out/work/
+*.bin
+fhe/build/
+__pycache__/
+.DS_Store
+# logs carry local paths, and the raw Fog job record may carry a token
+out/*.log
+out/job.json
