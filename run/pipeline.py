@@ -14,6 +14,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import threading
@@ -57,6 +58,7 @@ def steps_for(mode):
 # Only the newest run may publish. cancel() moves the counter on, so a stopped run's last words are dropped.
 _generation = 0
 _live = None  # the program running right now, so cancel() can stop it
+_live_job = None  # its Fog job, so a stopped run does not keep a Fog worker waiting
 _guard = threading.Lock()
 
 
@@ -74,8 +76,20 @@ def cancel():
     with _guard:
         _generation += 1
         proc = _live
-    if proc and proc.poll() is None:
-        proc.terminate()
+    if proc:
+        _stop(proc)
+
+
+def _stop(proc):
+    """Stop a program and everything it started. The server starts the Fog upload as a child process."""
+    global _live_job
+    job, _live_job = _live_job, None  # read it first: the run's own thread clears it once the program dies
+    try:
+        os.killpg(proc.pid, signal.SIGTERM)
+    except (ProcessLookupError, PermissionError):
+        pass
+    if job:  # tell the Fog too, without waiting for its answer
+        subprocess.Popen(fog_cmd() + ["cancel", job], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 def busy():
@@ -117,9 +131,10 @@ def fog_cmd():
 def call(cmd, log_name, on_line=None, limit_s=None):
     """Run one program inside out/work. Raises with the end of its output if it fails or runs past limit_s."""
     global _live
-    proc = subprocess.Popen([str(c) for c in cmd], cwd=WORK, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    proc = subprocess.Popen([str(c) for c in cmd], cwd=WORK, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                            start_new_session=True)  # its own process group, so _stop reaches its children too
     _live = proc
-    timer = threading.Timer(limit_s, proc.terminate) if limit_s else None
+    timer = threading.Timer(limit_s, _stop, [proc]) if limit_s else None
     if timer:
         timer.start()
     lines = []
@@ -129,6 +144,7 @@ def call(cmd, log_name, on_line=None, limit_s=None):
             on_line(line)
     code = proc.wait()
     _live = None
+    globals()["_live_job"] = None
     if timer:
         timed_out = not timer.is_alive()
         timer.cancel()
@@ -230,6 +246,7 @@ def run(mode, publish=write_run):
                 job = re.search(r"\[fog\] assigned (\S+) ->", line)
                 if job:
                     result["job_id"] = job.group(1)
+                    globals()["_live_job"] = job.group(1)
                     publish(result)
 
             log = call(server, "server", watch, COMPUTE_LIMIT_S)

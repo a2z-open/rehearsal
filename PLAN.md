@@ -6,23 +6,25 @@ The name: in an eclipse, the umbra is where one body fully covers another. Umbra
 
 We are building a working three-minute demo, not a product. Submissions close at **2:50 PM**. Feature freeze is **2:30 PM**.
 
-## Engine status (updated 12:50)
+## Engine status (updated 12:55)
 
-**Umbra runs on the Fog.** Seven Fog runs so far, and every one returned 6, 4 and 5, matching the plaintext answers.
+**Umbra runs on the Fog.** Nine Fog runs so far, from the command line and through the API, and every one returned 6, 4 and 5, matching the plaintext answers.
 
 | Measured on the Fog | Value |
 |---|---|
 | Wall time for the whole run, median of three | **8.3 seconds** (the three runs: 12.8, 8.3, 6.8) |
 | Time the job spent running on the Fog | 4 to 9 seconds, plus 1 to 4 seconds waiting in the queue |
-| Sent to the Fog | 17.3 MB: three encrypted lists, three encrypted noise files and the recorded job |
-| Received back | 4.7 MB: three encrypted results |
-| Largest error against the plaintext answer | 0.0003 (a match needs under 0.01) |
+| Sent to the Fog | 16.5 MiB: three encrypted lists, three encrypted noise files and the recorded job |
+| Received back | 4.5 MiB: three encrypted results |
+| Largest error against the plaintext answer | 0.0003 on the Fog, 0.0006 on the simulator (a match needs under 0.01) |
 | Fog job IDs of the three timed runs | `acb3a757-a0f6-48b8-a231-24566e1b5cb2`, `f81a894e-eac6-45c5-aea7-e25ef1737f2b`, `0eb8221b-21ba-432b-9f21-c1a162d99e54` |
 | Fog login check (7 times 13) | 91, job `fe354946-1a5f-4824-9270-b4f24bb16306` |
 
 - **All three pairs run in one Fog job.** The fallback of one job per pair was not needed.
 - **The evaluator now holds no evaluation key.** The first Fog run used a multiplication key and took 12.4 seconds. Leaving out the key-switching step cut the recorded job from 703 instructions to 244 and the job's time on the Fog from about 10 seconds to about 5. The pension still decrypts with its one secret key. Story role: this is a stronger line for the pitch, see the privacy model below.
-- **Wall time varies from run to run** with the Fog's queue. Quote the median, 8.3 seconds.
+- **Wall time varies from run to run** with the Fog's queue: single runs have taken between 5.3 and 12.8 seconds. The screen shows that run's own time. In the pitch say "median of three runs, 8.3 seconds".
+- **Replay was tested during a live Fog run:** it took over at once, stopped the upload, cancelled the Fog job, and the next Fog run started normally.
+- **To start the demo from an empty screen,** delete `out/run.json` on the build Mac. The API then reports `idle` until the first run.
 - The API is ready on the build Mac: `python3 run/serve.py`, then `POST /api/run` with `{"mode": "fog"}` or `{"mode": "sim"}`. A simulator run takes under a second.
 - `data/mock_run.json` is now a real Fog run with `"mock": true` added, so the UI shows real numbers while it is built. UI roles: copy it into `web/src/mock/` again.
 - `replay` plays `out/last_fog_run.json`, or `data/saved_fog_run.json` on a computer that has never reached the Fog. It can take over from a stuck run at any moment, and it plays each step for at most 3 seconds while showing the saved times.
@@ -129,7 +131,7 @@ The UI polls `GET /api/run` twice a second. If the API is not reachable, the UI 
 - **The pension** learns one count per approved pair. It does not learn which stocks are shared.
 - **What we assume.** The evaluator and the pension do not work together. Everyone follows the protocol. A manager could lie about its top ten, and a real deployment would have its administrator or custodian sign the list.
 - **What the count itself reveals.** A count of 10 against a known list gives the list away, and someone could probe with made-up lists. So the evaluator accepts only signed-in managers, one snapshot per quarter, and only pairs both managers approved. In the demo this is a label on screen, not built.
-- **The demo's noise** is about 16,000 times larger than the 0 or 1 it hides. Engine confirmed that this size fits and decodes, on the Fog too: the largest single slot seen in any run was about 84,000 against a limit of 131,072, and on the Fog the slot totals came out within 0.0003 of 6, 5 and 4. From that noise size we calculate roughly a 1 in 10,000 chance of telling two candidate lists apart from one result. That figure is calculated, not measured. A real deployment would use a larger ciphertext to push the chance far lower. Say that if a judge asks. Do not claim more.
+- **The demo's noise** is about 16,000 times larger than the 0 or 1 it hides. Engine confirmed that this size fits and decodes, on the Fog too: the largest single slot seen in any run was about 84,000 against a limit of 131,072, and the slot totals came out within 0.001 of 6, 5 and 4. From that noise size we calculate roughly a 1 in 10,000 chance of telling two candidate lists apart from one result. That figure is calculated, not measured. A real deployment would use a larger ciphertext to push the chance far lower. Say that if a judge asks. Do not claim more.
 - **Why the result file itself gives nothing away.** The noise is added as a fresh encryption, which re-randomizes the result before it leaves the evaluator. We argue from this, under the standard assumption the encryption rests on, that the result tells the pension nothing beyond the noisy slot values. This is an argument, not a proof we have written out.
 
 ## Engine (on the build Mac)
