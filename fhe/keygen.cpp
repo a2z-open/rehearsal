@@ -28,14 +28,13 @@ int main(int argc, char* argv[]) {
         cc->Enable(KEYSWITCH);
         cc->Enable(LEVELEDSHE);
 
+        // No evaluation keys are made. The one multiplication is not relinearized, so the evaluator
+        // receives encrypted lists and nothing else.
         auto keys = cc->KeyGen();
-        cc->EvalMultKeyGen(keys.secretKey);  // the evaluator multiplies two encrypted lists
 
         save(home + "/cc.bin", cc);
         save(home + "/pk.bin", keys.publicKey);
         save(home + "/sk.bin", keys.secretKey);
-        std::ofstream mk(home + "/mk.bin", std::ios::binary);
-        if (!mk || !cc->SerializeEvalMultKey(mk, SerType::BINARY)) throw std::runtime_error("cannot write " + home + "/mk.bin");
         std::cout << "ring dimension " << cc->GetRingDimension() << ", " << SLOTS << " slots" << std::endl;
     } catch (const std::exception& e) {
         std::cerr << "keygen: " << e.what() << std::endl;

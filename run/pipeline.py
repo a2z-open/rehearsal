@@ -4,7 +4,7 @@
 Each party gets its own folder under out/work:
   pension/        the keys. The only place sk.bin exists.
   manager_<id>/   one manager's ten slots and its encrypted list.
-  evaluator/      the encrypted lists and the multiplication key. No secret key.
+  evaluator/      the encrypted lists and the pension's public key. No secret key, no evaluation key.
 
 The run is written to out/run.json after every change, in the shape of data/mock_run.json.
 """
@@ -214,7 +214,7 @@ def run(mode, publish=write_run):
             # The encrypted lists go to the evaluator, never to the pension: the pension's key could open them.
             for i in ids:
                 shutil.copy(WORK / f"manager_{i}" / "ct.bin", ev / f"ct_{i}.bin")
-            for f in ("cc.bin", "mk.bin"):
+            for f in ("cc.bin", "pk.bin"):  # public material only
                 shutil.copy(WORK / "pension" / f, ev)
             (ev / "pairs.txt").write_text("".join(f"{a} {b}\n" for a, b in data["pairs"]))
             result["up_bytes"] = sum(f.stat().st_size for f in ev.glob("*.bin"))
@@ -230,7 +230,10 @@ def run(mode, publish=write_run):
                     result["job_id"] = job.group(1)
                     publish(result)
 
-            call(server, "server", watch, COMPUTE_LIMIT_S)
+            log = call(server, "server", watch, COMPUTE_LIMIT_S)
+            sent = re.search(r"POSTing (\d+) bytes", log)
+            if sent:  # what really left for the Fog: the lists, the noise and the recorded job
+                result["up_bytes"] = int(sent.group(1))
             if result["job_id"]:
                 got = subprocess.run(fog_cmd() + ["get", result["job_id"]], capture_output=True, text=True)
                 (OUT / "job.json").write_text(got.stdout)

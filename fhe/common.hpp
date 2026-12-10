@@ -54,7 +54,15 @@ inline double seconds_since(std::chrono::steady_clock::time_point start) {
 // The whole encrypted computation for one pair. The CPU, simulator, and Fog runs all call this.
 // a * b holds 1 in a slot only where both managers hold that security. The noise sums to zero
 // across the slots, so the slot total is still the shared count but no single slot shows a 0 or 1.
+//
+// The product is left as a three-part ciphertext (no relinearization). The pension decrypts it
+// directly, so the evaluator needs no evaluation key at all, and the trace is a third the size.
+//
+// The noise arrives as a fresh encryption, not a plaintext. Adding it re-randomizes the first two
+// parts of the result, and the third part is a product of the two lists' random halves, which does
+// not depend on what the managers hold. So the result carries nothing about the lists beyond the
+// noisy slot values the pension decrypts.
 inline Ciphertext<DCRTPoly> run_circuit(CryptoContext<DCRTPoly>& cc, const Ciphertext<DCRTPoly>& a,
-                                        const Ciphertext<DCRTPoly>& b, Plaintext& noise) {
-    return cc->Compress(cc->EvalAdd(cc->EvalMult(a, b), noise), 1);
+                                        const Ciphertext<DCRTPoly>& b, const Ciphertext<DCRTPoly>& noise) {
+    return cc->Compress(cc->EvalAdd(cc->EvalMultNoRelin(a, b), noise), 1);
 }
