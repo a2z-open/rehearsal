@@ -1,99 +1,99 @@
 {
-  "mock": true,
-  "run_id": "mock-0001",
+  "run_id": "20261210-124456",
   "mode": "fog",
   "state": "done",
   "error": null,
-  "job_id": "job_mock_7f3a",
+  "job_id": "0eb8221b-21ba-432b-9f21-c1a162d99e54",
   "steps": [
     {
       "id": "keygen",
       "who": "pension",
       "label": "Pension makes its keys",
       "state": "done",
-      "seconds": 0.05
+      "seconds": 0.061
     },
     {
       "id": "encrypt",
       "who": "managers",
       "label": "Each manager encrypts its top ten",
       "state": "done",
-      "seconds": 0.07
+      "seconds": 0.196
     },
     {
       "id": "send",
       "who": "evaluator",
       "label": "Encrypted lists go to the evaluator",
       "state": "done",
-      "seconds": 0.4
+      "seconds": 0.003
     },
     {
       "id": "compute",
       "who": "fog",
       "label": "Fog compares the lists while they stay encrypted",
       "state": "done",
-      "seconds": 9.8
+      "seconds": 6.401
     },
     {
       "id": "decrypt",
       "who": "pension",
       "label": "Pension decrypts three counts",
       "state": "done",
-      "seconds": 0.3
+      "seconds": 0.09
     }
   ],
   "managers": [
     {
       "id": "altimeter",
-      "ciphertext_bytes": 2098021,
-      "fingerprint": "9c1f04be"
+      "ciphertext_bytes": 2098221,
+      "fingerprint": "4ec41756"
     },
     {
       "id": "tiger",
-      "ciphertext_bytes": 2098021,
-      "fingerprint": "41d7a2e0"
+      "ciphertext_bytes": 2098221,
+      "fingerprint": "6118e13f"
     },
     {
       "id": "coatue",
-      "ciphertext_bytes": 2098021,
-      "fingerprint": "e6b93a55"
+      "ciphertext_bytes": 2098221,
+      "fingerprint": "47a42f61"
     }
   ],
-  "up_bytes": 12587026,
-  "down_bytes": 3148881,
-  "total_seconds": 10.62,
+  "up_bytes": 17316017,
+  "down_bytes": 4722216,
+  "total_seconds": 6.784,
   "review_at": 6,
   "pairs": [
     {
       "a": "altimeter",
       "b": "tiger",
-      "decrypted": 6.00031,
+      "decrypted": 5.999881,
       "count": 6,
       "twin": 6,
-      "abs_error": 0.00031,
+      "abs_error": 0.00012,
       "match": true,
-      "largest_slot": 84319.73
+      "largest_slot": 70698.37
     },
     {
       "a": "altimeter",
       "b": "coatue",
-      "decrypted": 3.99987,
+      "decrypted": 4.000021,
       "count": 4,
       "twin": 4,
-      "abs_error": 0.00013,
+      "abs_error": 2.1e-05,
       "match": true,
-      "largest_slot": 62646.2
+      "largest_slot": 73988.04
     },
     {
       "a": "coatue",
       "b": "tiger",
-      "decrypted": 5.00008,
+      "decrypted": 5.000035,
       "count": 5,
       "twin": 5,
-      "abs_error": 8e-05,
+      "abs_error": 3.5e-05,
       "match": true,
-      "largest_slot": 67283.77
+      "largest_slot": 62388.4
     }
   ],
-  "max_abs_error": 0.00031
+  "max_abs_error": 0.00012,
+  "mock": true
 }

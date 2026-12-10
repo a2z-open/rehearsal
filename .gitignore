@@ -13,3 +13,4 @@ out/run.json
 out/run.tmp
 out/twin.json
 out/.lock
+out/last_fog_run.json

@@ -5,7 +5,7 @@
 | Party | Holds | Learns |
 |---|---|---|
 | Each manager | Its own top ten, and the pension's public key | Nothing about any other manager |
-| The evaluator, running on the Fog | The encrypted files and the multiplication key | Nothing. It never holds the secret key. |
+| The evaluator, running on the Fog | The encrypted files and the pension's public key | Nothing. It holds no secret key and no evaluation key. |
 | The pension | The only secret key | One count per approved pair. Not which stocks are shared. |
 
 ## The protocol
@@ -22,7 +22,7 @@
 - 32,768 Gaussian values with standard deviation 16,000, shifted so they sum to exactly zero.
 - Continuous, never rounded. The multiplication error in a slot is a little larger where a manager holds the stock, and rounded noise would let the pension read that.
 - Fresh for every pair.
-- Engine confirmed it fits and decodes: the largest single slot seen was about 84,000 against a limit of 131,072, and the totals came out within 0.000002 of 6, 5 and 4.
+- Engine confirmed it fits and decodes: the largest single slot seen was about 84,000 against a limit of 131,072, and on the Fog the totals came out within 0.0003 of 6, 5 and 4.
 - From that noise size we calculate roughly a 1 in 10,000 chance of telling two candidate lists apart from one result. This is calculated, not measured. A larger encrypted file would push it far lower.
 
 ## What we assume

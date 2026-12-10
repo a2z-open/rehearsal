@@ -1,16 +1,15 @@
 {
-  "mode": "local",
-  "job_id": null,
-  "client_s": 0.212,
-  "keygen_s": null,
-  "encrypt_s": null,
-  "up_MiB": 10.0,
-  "server_s": 0.245,
-  "down_MiB": 1.0,
-  "decrypt_s": 0.055,
-  "total_s": 0.512,
-  "app": "mult",
+  "mode": "fog",
+  "runs": 3,
   "totals_s": [
-    0.512
+    12.831,
+    8.339,
+    6.784
+  ],
+  "median_s": 8.339,
+  "job_ids": [
+    "acb3a757-a0f6-48b8-a231-24566e1b5cb2",
+    "f81a894e-eac6-45c5-aea7-e25ef1737f2b",
+    "0eb8221b-21ba-432b-9f21-c1a162d99e54"
   ]
 }

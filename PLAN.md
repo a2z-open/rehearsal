@@ -6,18 +6,32 @@ The name: in an eclipse, the umbra is where one body fully covers another. Umbra
 
 We are building a working three-minute demo, not a product. Submissions close at **2:50 PM**. Feature freeze is **2:30 PM**.
 
-## Engine status (updated 12:30)
+## Engine status (updated 12:50)
 
-- The four encrypted programs are built. Local runs on the CPU and on the simulator return 6, 5 and 4, with all three pairs in one job.
-- The API is ready on the build Mac: `python3 run/serve.py`, then `POST /api/run` with `{"mode": "sim"}`. A simulator run takes under a second.
-- The Fog run is waiting on `fog login`.
-- `replay` returns a failed run with a clear message until the first good Fog run is saved. After that it can take over from a stuck run at any moment, and it plays each step for at most 3 seconds while showing the saved times.
+**Umbra runs on the Fog.** Seven Fog runs so far, and every one returned 6, 4 and 5, matching the plaintext answers.
+
+| Measured on the Fog | Value |
+|---|---|
+| Wall time for the whole run, median of three | **8.3 seconds** (the three runs: 12.8, 8.3, 6.8) |
+| Time the job spent running on the Fog | 4 to 9 seconds, plus 1 to 4 seconds waiting in the queue |
+| Sent to the Fog | 17.3 MB: three encrypted lists, three encrypted noise files and the recorded job |
+| Received back | 4.7 MB: three encrypted results |
+| Largest error against the plaintext answer | 0.0003 (a match needs under 0.01) |
+| Fog job IDs of the three timed runs | `acb3a757-a0f6-48b8-a231-24566e1b5cb2`, `f81a894e-eac6-45c5-aea7-e25ef1737f2b`, `0eb8221b-21ba-432b-9f21-c1a162d99e54` |
+| Fog login check (7 times 13) | 91, job `fe354946-1a5f-4824-9270-b4f24bb16306` |
+
+- **All three pairs run in one Fog job.** The fallback of one job per pair was not needed.
+- **The evaluator now holds no evaluation key.** The first Fog run used a multiplication key and took 12.4 seconds. Leaving out the key-switching step cut the recorded job from 703 instructions to 244 and the job's time on the Fog from about 10 seconds to about 5. The pension still decrypts with its one secret key. Story role: this is a stronger line for the pitch, see the privacy model below.
+- **Wall time varies from run to run** with the Fog's queue. Quote the median, 8.3 seconds.
+- The API is ready on the build Mac: `python3 run/serve.py`, then `POST /api/run` with `{"mode": "fog"}` or `{"mode": "sim"}`. A simulator run takes under a second.
+- `data/mock_run.json` is now a real Fog run with `"mock": true` added, so the UI shows real numbers while it is built. UI roles: copy it into `web/src/mock/` again.
+- `replay` plays `out/last_fog_run.json`, or `data/saved_fog_run.json` on a computer that has never reached the Fog. It can take over from a stuck run at any moment, and it plays each step for at most 3 seconds while showing the saved times.
 - A Fog run that gives no result within 300 seconds ends as `failed`.
 - The compute step's `label` and `who` say where it really ran: the Fog, the local simulator, or this computer. Show the label as given. Do not hard-code "Fog".
 
 ## Do these two things first
 
-1. **Engine owner: run `fog login` now.** Nobody has logged in to the Fog yet, and "runs on the Fog" is the first judging criterion. Then run `./run/run_all.sh --mult` and check it prints 91 with a job ID.
+1. **Engine owner: run `fog login`.** Done at 12:34. `./run/run_all.sh --mult` printed 91 with a job ID.
 2. **Everyone else:** pull the repo and paste this into your coding agent, with your role filled in:
 
    > Read PLAN.md and STYLE.md in this repo. I am the **(role)** role. Do that role's tasks in order. Create and edit files only in that role's folders. Use `data/managers.json` and `data/mock_run.json` as the data shapes. Stop and tell me if a task needs a file outside my folders.
@@ -79,7 +93,7 @@ One finished run, in the exact shape the live run will have. The UI reads this s
 | `job_id` | The Fog job ID. `null` until the Fog assigns one, and always `null` in `sim`. |
 | `steps[]` | Five steps in order: `keygen`, `encrypt`, `send`, `compute`, `decrypt`. Each has `who`, `label`, `state` (`waiting`, `running`, `done`, `failed`) and `seconds` (`null` until done). |
 | `managers[]` | Per manager: `ciphertext_bytes` and a short `fingerprint` of the encrypted file. |
-| `up_bytes`, `down_bytes` | Bytes sent to and received from the evaluator. |
+| `up_bytes`, `down_bytes` | In a `fog` run: bytes posted to the Fog, and bytes of encrypted results that came back. In a `sim` run nothing leaves the computer, so `up_bytes` is the size of the files in the evaluator's folder. |
 | `total_seconds` | Wall time for the whole run. `null` until done. |
 | `pairs[]` | Per pair, in the order of `pairs` in `data/managers.json`: `a`, `b`, `decrypted` (the raw decrypted number), `count` (rounded), `twin` (the plaintext answer, which Engine copies from `out/twin.json`), `abs_error`, `match`. Empty until the decrypt step is done. |
 | `review_at` | The committee's rule. 6 in the demo. |
@@ -100,39 +114,40 @@ The UI polls `GET /api/run` twice a second. If the API is not reachable, the UI 
 ## How the encrypted part works
 
 1. The SEC publishes a list of 23,719 securities that managers report on. Everyone uses it as a shared numbering, so each security has a slot from 0 to 23,718. One encrypted file holds 32,768 slots, so the whole list fits in one.
-2. The pension makes a key pair. It keeps the secret key and gives out the public key.
+2. The pension makes a key pair. It keeps the secret key and gives out the public key. It makes no other key.
 3. Each manager writes a 1 in the slots of its ten largest positions and a 0 everywhere else, then encrypts that with the pension's public key. This happens on the manager's own machine.
 4. Each manager sends its encrypted file **to the evaluator, never to the pension**. The pension's key could open it.
-5. For each pair of managers, the evaluator multiplies the two encrypted files slot by slot. A slot holds 1 only where both managers hold the stock. The evaluator then adds random noise that sums to zero across the slots.
+5. For each pair of managers, the evaluator multiplies the two encrypted files slot by slot. A slot holds 1 only where both managers hold the stock. The evaluator then adds random noise that sums to zero across the slots. It encrypts the noise with the pension's public key before adding it.
 6. The pension decrypts each result and adds up the slots. The noise cancels and the count is left. A single slot on its own shows only noise.
 
-**Why the Fog does not do the adding up.** The research note says the Fog sums the slots and clears the unused ones. Summing 32,768 slots under encryption needs 15 rotations and 15 extra keys of about 6 MiB each, on a code path we have never run on the Fog. The zero-sum noise gives the pension the same single number with no extra keys, and it is the multiply example we already have passing plus one addition. It is also faster, and wall time is the second judging criterion.
+**Why the Fog does not do the adding up.** The research note says the Fog sums the slots and clears the unused ones. Summing 32,768 slots under encryption needs 15 rotations and 15 extra keys of about 6 MiB each, on a code path we have never run on the Fog. The zero-sum noise gives the pension the same single number with no evaluation keys at all, using one multiplication and one addition per pair. It is also faster, and wall time is the second judging criterion.
 
 ### Privacy model, in the words for the pitch
 
 - **Each manager** learns nothing about any other manager.
-- **The evaluator and the Fog** see only encrypted files. They never hold the secret key.
+- **The evaluator and the Fog** see only encrypted files. They hold the pension's public key and nothing else: no secret key and no evaluation key.
 - **The pension** learns one count per approved pair. It does not learn which stocks are shared.
 - **What we assume.** The evaluator and the pension do not work together. Everyone follows the protocol. A manager could lie about its top ten, and a real deployment would have its administrator or custodian sign the list.
 - **What the count itself reveals.** A count of 10 against a known list gives the list away, and someone could probe with made-up lists. So the evaluator accepts only signed-in managers, one snapshot per quarter, and only pairs both managers approved. In the demo this is a label on screen, not built.
-- **The demo's noise** is about 16,000 times larger than the 0 or 1 it hides. Engine confirmed at 12:25 that this size fits and decodes: the largest single slot seen was about 84,000 against a limit of 131,072, and the slot totals came out within 0.000002 of 6, 5 and 4. From that noise size we calculate roughly a 1 in 10,000 chance of telling two candidate lists apart from one result. That figure is calculated, not measured. A real deployment would use a larger ciphertext to push the chance far lower. Say that if a judge asks. Do not claim more.
+- **The demo's noise** is about 16,000 times larger than the 0 or 1 it hides. Engine confirmed that this size fits and decodes, on the Fog too: the largest single slot seen in any run was about 84,000 against a limit of 131,072, and on the Fog the slot totals came out within 0.0003 of 6, 5 and 4. From that noise size we calculate roughly a 1 in 10,000 chance of telling two candidate lists apart from one result. That figure is calculated, not measured. A real deployment would use a larger ciphertext to push the chance far lower. Say that if a judge asks. Do not claim more.
+- **Why the result file itself gives nothing away.** The noise is added as a fresh encryption, which re-randomizes the result before it leaves the evaluator. We argue from this, under the standard assumption the encryption rests on, that the result tells the pension nothing beyond the noisy slot values. This is an argument, not a proof we have written out.
 
 ## Engine (on the build Mac)
 
 Folders: `fhe/`, `run/`. The REHEARSAL client, decrypt, secret-key guard and timed run script carry over. Only the server's maths and the folder layout change.
 
 1. `fog login`, then `./run/run_all.sh --mult` returns 91 with a job ID.
-2. Four programs in `fhe/`: `keygen`, `encrypt`, `server`, `decrypt`. Parameters: CKKS, ring dimension 65,536, depth 1, 42-bit scaling, 60-bit first modulus. `keygen` now makes the multiplication key, because two encrypted files are multiplied.
-3. The server computes one result per pair: `Compress(EvalAdd(EvalMult(ct_a, ct_b), noise), 1)`. The noise rules are strict:
+2. Four programs in `fhe/`: `keygen`, `encrypt`, `server`, `decrypt`. Parameters: CKKS, ring dimension 65,536, depth 1, 42-bit scaling, 60-bit first modulus. `keygen` makes the pension's key pair and no evaluation key.
+3. The server computes one result per pair: `Compress(EvalAdd(EvalMultNoRelin(ct_a, ct_b), noise), 1)`. The product stays a three-part ciphertext, which the pension's secret key decrypts directly. The noise rules are strict:
    - Draw 32,768 Gaussian values with standard deviation 16,000, then subtract their mean so they sum to zero.
    - Keep them continuous. Never round them. The multiplication error in a slot is larger where a manager holds that stock, and rounded noise would let the pension read that.
-   - Use fresh noise for every pair. Encode and tag it before recording starts.
-4. Run with separate folders under `out/work/`: `pension/` (the only place the secret key exists), `manager_<id>/`, and `evaluator/` (encrypted files and the multiplication key only). The server refuses to start if a secret key is in its folder.
+   - Use fresh noise for every pair. Encrypt it with the pension's public key and tag it before recording starts.
+4. Run with separate folders under `out/work/`: `pension/` (the only place the secret key exists), `manager_<id>/`, and `evaluator/` (encrypted files and the public key only). The server refuses to start if a secret key is in its folder.
 5. Local check on CPU and on the simulator: the slot sums are within 0.01 of 6, 5 and 4. Then tell the team the noise size that actually fits, so the privacy numbers above can be confirmed or corrected.
 6. `run/run_all.py` writes `out/run.json` after every step, in the shape above. `run/serve.py` serves the API on port 8787.
-7. Fog run. All three pairs in one job is untested. If one job fails, submit one job per pair.
-8. Save every good Fog run to `out/last_fog_run.json`. `mode: "replay"` plays it back with its real timings.
-9. Three Fog runs, report the median wall time.
+7. Fog run. Done: all three pairs run in one job.
+8. Save every good Fog run to `out/last_fog_run.json`. `mode: "replay"` plays it back and shows its real timings. Done.
+9. Three Fog runs, report the median wall time. Done: 8.3 seconds.
 
 ## Data (Se9uencer)
 

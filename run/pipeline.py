@@ -28,6 +28,8 @@ OUT = ROOT / "out"
 WORK = OUT / "work"
 RUN_FILE = OUT / "run.json"
 LAST_FOG = OUT / "last_fog_run.json"
+# A real Fog run kept in the repo, so replay also works on a computer that has never reached the Fog.
+SAVED_FOG = ROOT / "data" / "saved_fog_run.json"
 
 # How the server step runs in each mode. "fog" also wraps the command in `fog submit`.
 SERVER_FLAGS = {"fog": ["--hollow", "--target=FOG"], "sim": ["--hollow"], "sim-full": [], "cpu": ["--cpu"]}
@@ -269,13 +271,14 @@ def run(mode, publish=write_run):
 
 def replay(publish=write_run):
     """Play the last good Fog run back with its real step times. Marked as a replay throughout."""
-    if not LAST_FOG.exists():
+    source = LAST_FOG if LAST_FOG.exists() else SAVED_FOG
+    if not source.exists():
         failed = new_run("replay", "failed")
         failed["error"] = "No saved Fog run to replay yet."
         publish(failed)
         return failed
     publish = _claim(publish)
-    saved = json.loads(LAST_FOG.read_text())
+    saved = json.loads(source.read_text())
     result = new_run("replay", "running")
     result["replay_of"] = saved["run_id"]
     for step, old in zip(result["steps"], saved["steps"]):

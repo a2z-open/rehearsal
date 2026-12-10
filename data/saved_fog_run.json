@@ -1,0 +1,98 @@
+{
+  "run_id": "20261210-124456",
+  "mode": "fog",
+  "state": "done",
+  "error": null,
+  "job_id": "0eb8221b-21ba-432b-9f21-c1a162d99e54",
+  "steps": [
+    {
+      "id": "keygen",
+      "who": "pension",
+      "label": "Pension makes its keys",
+      "state": "done",
+      "seconds": 0.061
+    },
+    {
+      "id": "encrypt",
+      "who": "managers",
+      "label": "Each manager encrypts its top ten",
+      "state": "done",
+      "seconds": 0.196
+    },
+    {
+      "id": "send",
+      "who": "evaluator",
+      "label": "Encrypted lists go to the evaluator",
+      "state": "done",
+      "seconds": 0.003
+    },
+    {
+      "id": "compute",
+      "who": "fog",
+      "label": "Fog compares the lists while they stay encrypted",
+      "state": "done",
+      "seconds": 6.401
+    },
+    {
+      "id": "decrypt",
+      "who": "pension",
+      "label": "Pension decrypts three counts",
+      "state": "done",
+      "seconds": 0.09
+    }
+  ],
+  "managers": [
+    {
+      "id": "altimeter",
+      "ciphertext_bytes": 2098221,
+      "fingerprint": "4ec41756"
+    },
+    {
+      "id": "tiger",
+      "ciphertext_bytes": 2098221,
+      "fingerprint": "6118e13f"
+    },
+    {
+      "id": "coatue",
+      "ciphertext_bytes": 2098221,
+      "fingerprint": "47a42f61"
+    }
+  ],
+  "up_bytes": 17316017,
+  "down_bytes": 4722216,
+  "total_seconds": 6.784,
+  "review_at": 6,
+  "pairs": [
+    {
+      "a": "altimeter",
+      "b": "tiger",
+      "decrypted": 5.999881,
+      "count": 6,
+      "twin": 6,
+      "abs_error": 0.00012,
+      "match": true,
+      "largest_slot": 70698.37
+    },
+    {
+      "a": "altimeter",
+      "b": "coatue",
+      "decrypted": 4.000021,
+      "count": 4,
+      "twin": 4,
+      "abs_error": 2.1e-05,
+      "match": true,
+      "largest_slot": 73988.04
+    },
+    {
+      "a": "coatue",
+      "b": "tiger",
+      "decrypted": 5.000035,
+      "count": 5,
+      "twin": 5,
+      "abs_error": 3.5e-05,
+      "match": true,
+      "largest_slot": 62388.4
+    }
+  ],
+  "max_abs_error": 0.00012
+}
