@@ -1,5 +1,7 @@
 // The application frame: left rail ("View as"), top bar, and the placeholder block that the
 // other UI role replaces. Part of the scaffold, owned by the Pension UI role.
+import { Briefcase, Gauge, Globe, Landmark, Waves } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
@@ -10,47 +12,61 @@ import { cn } from '@/lib/utils'
 export type ViewAs = 'pension' | string
 export type Screen = 'check' | 'story'
 
-/** Two overlapping sets. The overlap is the only lit part: the count, and nothing else. */
+/**
+ * The Umbra mark: a solid disc in front of a ring, with a clear gap between them.
+ * The disc is the shadow, the ring is the light behind it. One color, no outline tricks.
+ */
 export function Mark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 34 22" className={cn('h-[22px] w-[34px]', className)} aria-hidden="true">
+    <svg viewBox="0 0 24 24" className={cn('size-[22px]', className)} aria-hidden="true">
       <defs>
-        <clipPath id="mark-left">
-          <circle cx="12" cy="11" r="10" />
-        </clipPath>
+        <mask id="umbra-mark-gap" maskUnits="userSpaceOnUse">
+          <rect width="24" height="24" fill="#fff" />
+          <circle cx="8.1" cy="15.6" r="8.5" fill="#000" />
+        </mask>
       </defs>
-      <circle cx="22" cy="11" r="10" fill="var(--violet)" clipPath="url(#mark-left)" />
-      <circle cx="12" cy="11" r="10" fill="none" stroke="currentColor" strokeWidth="1.2" />
-      <circle cx="22" cy="11" r="10" fill="none" stroke="currentColor" strokeWidth="1.2" />
+      <circle cx="13.6" cy="10.6" r="7.3" fill="none" stroke="currentColor" strokeWidth="2.5" mask="url(#umbra-mark-gap)" />
+      <circle cx="8.1" cy="15.6" r="6.3" fill="currentColor" />
     </svg>
   )
 }
 
+/** One icon per fund, taken from its name. A fund this list does not know gets the plain fund icon. */
+const FUND_ICON: Record<string, LucideIcon> = { altimeter: Gauge, tiger: Globe, coatue: Waves }
+
+/** One short role line for the rail. The team's full wording is the tooltip. */
+const RAIL_ROLE: Record<Manager['role'], string> = {
+  candidate: 'Being considered',
+  current: 'Already invested',
+}
+
 function RailItem({
-  active, onSelect, title, tag,
-}: { active: boolean; onSelect: () => void; title: string; tag?: string }) {
+  active, onSelect, title, tag, hint, badge,
+}: { active: boolean; onSelect: () => void; title: string; tag: string; hint?: string; badge: ReactNode }) {
   return (
     <button
       type="button"
       role="radio"
       aria-checked={active}
+      title={hint}
       onClick={onSelect}
       className={cn(
-        'group flex min-h-9 w-full items-center gap-2.5 rounded-lg px-3 py-1.5 text-left transition-colors',
-        active ? 'bg-violet-soft text-violet' : 'text-ink hover:bg-paper',
+        'group flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors',
+        active ? 'bg-paper-sunk' : 'hover:bg-paper',
       )}
     >
       <span
+        aria-hidden="true"
         className={cn(
-          'size-2 shrink-0 rounded-full border transition-colors',
-          active ? 'border-violet bg-violet' : 'border-ink-muted/45 group-hover:border-violet',
+          'grid size-7 shrink-0 place-items-center rounded-md text-[12px] font-semibold transition-colors',
+          active ? 'bg-violet text-white' : 'border bg-paper-raised text-ink-muted group-hover:text-ink',
         )}
-      />
-      <span className="min-w-0 flex-1">
-        <span className="flex flex-col gap-0.5">
-          <span className="text-[14px] font-medium">{title}</span>
-          {tag && <span className="label-mono text-ink-muted">{tag}</span>}
-        </span>
+      >
+        {badge}
+      </span>
+      <span className="flex min-w-0 flex-col">
+        <span className="truncate text-[13.5px] leading-tight font-medium text-ink">{title}</span>
+        <span className="truncate text-[12px] leading-tight text-ink-muted">{tag}</span>
       </span>
     </button>
   )
@@ -61,33 +77,38 @@ export function Rail({
 }: { managers: Manager[]; viewAs: ViewAs; onViewAs: (v: ViewAs) => void }) {
   return (
     <aside className="min-w-0 border-b bg-paper-raised pb-3 lg:border-r lg:border-b-0">
-      <div className="flex items-center gap-2.5 px-4 pt-4 pb-3 lg:pb-6">
-        <Mark className="shrink-0 text-violet" />
-        <div>
-          <div className="display text-[16px] leading-none font-semibold">{PRODUCT_NAME}</div>
-        </div>
+      {/* the same height as the top bar, so the two lines meet */}
+      <div className="flex h-[52px] items-center gap-2 px-4 lg:border-b">
+        <Mark className="shrink-0 text-ink" />
+        <span className="text-[16px] leading-none font-semibold tracking-[-0.02em]">{PRODUCT_NAME}</span>
       </div>
 
-      <div className="px-2">
-        <div className="label-mono px-3 pb-2 text-ink-muted">View as</div>
+      <div className="px-2 pt-1 lg:pt-4">
+        <div className="px-2 pb-1.5 text-[12px] font-medium text-ink-muted">View as</div>
         <div role="radiogroup" aria-label="View as" className="grid grid-cols-2 gap-0.5 sm:grid-cols-4 lg:grid-cols-1">
           <RailItem
             active={viewAs === 'pension'}
             onSelect={() => onViewAs('pension')}
             title="Pension"
+            tag="Investment committee"
+            badge={<Landmark className="size-3.5" strokeWidth={2} />}
           />
-          {managers.map((m) => (
-            <RailItem
-              key={m.id}
-              active={viewAs === m.id}
-              onSelect={() => onViewAs(m.id)}
-              title={m.name}
-              tag={MANAGER_ROLE_LABEL[m.role]}
-            />
-          ))}
+          {managers.map((m) => {
+            const Icon = FUND_ICON[m.id] ?? Briefcase
+            return (
+              <RailItem
+                key={m.id}
+                active={viewAs === m.id}
+                onSelect={() => onViewAs(m.id)}
+                title={m.name}
+                tag={RAIL_ROLE[m.role]}
+                hint={MANAGER_ROLE_LABEL[m.role]}
+                badge={<Icon className="size-3.5" strokeWidth={2} />}
+              />
+            )
+          })}
         </div>
       </div>
-
     </aside>
   )
 }

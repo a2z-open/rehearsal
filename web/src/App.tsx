@@ -32,7 +32,7 @@ export default function App() {
 
   return (
     <TooltipProvider>
-      <div className="grid min-h-dvh bg-background lg:grid-cols-[184px_minmax(0,1fr)]">
+      <div className="grid min-h-dvh bg-background lg:grid-cols-[216px_minmax(0,1fr)]">
         <Rail managers={managers} viewAs={viewAs} onViewAs={(view) => {
           setViewAs(view)
           setScreen('check')
