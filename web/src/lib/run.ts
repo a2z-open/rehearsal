@@ -226,7 +226,7 @@ export function mockFrame(template: Run, mode: RunMode, elapsedMs: number | null
 
 async function getJson(url: string, init?: RequestInit): Promise<unknown> {
   const res = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(4000), ...init })
-  if (!res.ok && res.status !== 409) throw new Error(`${url} answered ${res.status}`)
+  if (!res.ok && res.status !== 409) throw Object.assign(new Error(`${url} answered ${res.status}`), { status: res.status })
   return res.json()
 }
 
@@ -276,7 +276,10 @@ export function useRun(): UseRun {
           setApiRun(run)
           setOnline(true)
         }
-      } catch {
+      } catch (err) {
+        // a 404 before the Engine ever answered means a static host (the Vercel demo) with no API at all:
+        // stop polling there instead of filling the console with a 404 every two seconds
+        if ((err as { status?: number }).status === 404 && !apiUpRef.current) return
         // keep the Engine's last answer on screen; only the "online" flag changes, after three misses
         misses += 1
         if (alive && misses >= 3) setOnline(false)
