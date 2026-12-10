@@ -72,7 +72,8 @@ function Decision({
       <section role="status" className="rounded-xl border bg-paper-raised p-5 sm:p-7">
         <h2 className="display text-[32px] sm:text-[42px]">No review needed</h2>
         <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-          {candidate.name} shares fewer than {run.review_at} of its top 10 stocks with each current manager.
+          {candidate.name} shares {run.review_at - 1} or fewer of its top 10 stocks with each current manager, so the
+          investment goes ahead as normal. At {run.review_at} or more, the committee would review it first.
         </p>
       </section>
     )
@@ -88,7 +89,8 @@ function Decision({
             Review the proposed investment
           </h2>
           <p className="mt-3 max-w-[32ch] text-sm leading-relaxed text-ink-muted">
-            The pension reviews a proposed investment if the candidate and a current manager share {run.review_at} or more of their top 10 stocks.
+            {run.review_at - 1} or fewer shared stocks is fine. At {run.review_at} or more, the committee reviews the
+            investment before approving it.
           </p>
         </div>
 

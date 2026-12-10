@@ -25,7 +25,13 @@ export function PairCard({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-medium text-ink-muted">{includesCandidate ? 'Includes the candidate' : 'Current managers'}</span>
-        {review && <Badge className="bg-coral text-paper-raised">Review</Badge>}
+        {/* the rule only judges pairs that include the candidate */}
+        {count !== null && includesCandidate &&
+          (review ? (
+            <Badge className="bg-coral text-paper-raised">Review</Badge>
+          ) : (
+            <Badge variant="outline" className="text-ink-muted">Fine</Badge>
+          ))}
       </div>
 
       <div className="mt-3 flex items-baseline gap-2">
