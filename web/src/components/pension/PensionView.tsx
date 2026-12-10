@@ -98,14 +98,13 @@ function Decision({
         </div>
 
         <Tilt max={10} className="min-w-0 rounded-lg border border-white/85 bg-white/95 p-4 shadow-[0_10px_28px_#25366d1a] sm:p-5">
-          <Depth z={14}>
-            <p className="text-sm font-medium text-ink-muted">Stocks in both top 10 lists</p>
-          </Depth>
-          <Depth z={46} className="mt-2 flex items-baseline gap-2">
+          <Depth z={46} className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
             <strong className="display text-[50px] leading-none tabular-nums text-violet sm:text-[60px]">
               <CountUp value={reviewedPair.count} />
             </strong>
-            <span className="text-lg text-ink-muted">of 10</span>
+            <span className="text-lg text-ink-muted">
+              of 10 stocks {reviewedPair.count === 1 ? 'overlaps' : 'overlap'}
+            </span>
           </Depth>
           <Depth z={24}>
             <p className="mt-3 text-sm font-semibold">{candidate.name} and {other}</p>
