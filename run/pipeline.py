@@ -63,11 +63,14 @@ _guard = threading.Lock()
 
 
 def _claim(publish):
+    """Returns (publish, current). publish drops a run's words once a newer run starts; current() says
+    whether this run is still the newest, so a stopped run also stops doing work, not only talking."""
     global _generation
     with _guard:
         _generation += 1
         mine = _generation
-    return lambda run: publish(run) if mine == _generation else None
+    current = lambda: mine == _generation  # noqa: E731
+    return (lambda run: publish(run) if current() else None), current
 
 
 def cancel():
@@ -128,12 +131,15 @@ def fog_cmd():
     return [found] if found else [sys.executable, str(NB / "scripts" / "fog")]
 
 
-def call(cmd, log_name, on_line=None, limit_s=None):
-    """Run one program inside out/work. Raises with the end of its output if it fails or runs past limit_s."""
+def call(cmd, log_name, on_line=None, limit_s=None, current=None):
+    """Run one program inside out/work. Raises with the end of its output if it fails or runs past limit_s.
+    current() is the run's own "am I still the newest run" check, from _claim."""
     global _live
     proc = subprocess.Popen([str(c) for c in cmd], cwd=WORK, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                             start_new_session=True)  # its own process group, so _stop reaches its children too
     _live = proc
+    if current and not current():  # cancel() ran before _live pointed here, so it could not stop this program
+        _stop(proc)
     timer = threading.Timer(limit_s, _stop, [proc]) if limit_s else None
     if timer:
         timer.start()
@@ -198,11 +204,20 @@ def run(mode, publish=write_run):
         blocked = new_run(mode, "failed")
         blocked["error"] = "Another run is using out/work. Wait for it to finish."
         return blocked
-    publish = _claim(publish)
+    publish, current = _claim(publish)
     data = load_managers()
     ids = [m["id"] for m in data["managers"]]
     result = new_run(mode, "running")
     started = time.perf_counter()
+
+    def step(step_id):
+        """A step of this run. A run that Replay took over stops here instead of going on to the next step."""
+        if not current():
+            raise RuntimeError("Stopped: the saved Fog run is being replayed instead.")
+        return timed(result, step_id, publish)
+
+    def run_program(cmd, log_name, on_line=None, limit_s=None):
+        return call(cmd, log_name, on_line, limit_s, current)
     try:
         for name in ("keygen", "encrypt", "server", "decrypt"):
             if not (BUILD / name).exists():
@@ -212,21 +227,21 @@ def run(mode, publish=write_run):
         for log in OUT.glob("*.log"):
             log.unlink()
 
-        with timed(result, "keygen", publish):
-            call([BUILD / "keygen", "pension"], "keygen")
+        with step("keygen"):
+            run_program([BUILD / "keygen", "pension"], "keygen")
 
-        with timed(result, "encrypt", publish):
+        with step("encrypt"):
             for m in data["managers"]:
                 home = WORK / f"manager_{m['id']}"
                 home.mkdir()
                 for f in ("cc.bin", "pk.bin"):  # public material only
                     shutil.copy(WORK / "pension" / f, home)
                 (home / "top10.txt").write_text("".join(f"{t['slot']}\n" for t in m["top10"]))
-                call([BUILD / "encrypt", home.name, f"{home.name}/top10.txt"], "encrypt")
+                run_program([BUILD / "encrypt", home.name, f"{home.name}/top10.txt"], "encrypt")
                 ct = (home / "ct.bin").read_bytes()
                 result["managers"].append({"id": m["id"], "ciphertext_bytes": len(ct), "fingerprint": hashlib.sha256(ct).hexdigest()[:8]})
 
-        with timed(result, "send", publish):
+        with step("send"):
             ev = WORK / "evaluator"
             ev.mkdir()
             # The encrypted lists go to the evaluator, never to the pension: the pension's key could open them.
@@ -237,7 +252,7 @@ def run(mode, publish=write_run):
             (ev / "pairs.txt").write_text("".join(f"{a} {b}\n" for a, b in data["pairs"]))
             result["up_bytes"] = sum(f.stat().st_size for f in ev.glob("*.bin"))
 
-        with timed(result, "compute", publish):
+        with step("compute"):
             server = [BUILD / "server", "evaluator", "evaluator/pairs.txt"] + SERVER_FLAGS[mode]
             if mode == "fog":
                 server = fog_cmd() + ["submit"] + server
@@ -249,7 +264,7 @@ def run(mode, publish=write_run):
                     globals()["_live_job"] = job.group(1)
                     publish(result)
 
-            log = call(server, "server", watch, COMPUTE_LIMIT_S)
+            log = run_program(server, "server", watch, COMPUTE_LIMIT_S)
             sent = re.search(r"POSTing (\d+) bytes", log)
             if sent:  # what really left for the Fog: the lists, the noise and the recorded job
                 result["up_bytes"] = int(sent.group(1))
@@ -257,12 +272,12 @@ def run(mode, publish=write_run):
                 with open(OUT / "job.json", "w") as record:
                     subprocess.Popen(fog_cmd() + ["get", result["job_id"]], stdout=record, stderr=subprocess.DEVNULL)
 
-        with timed(result, "decrypt", publish):
+        with step("decrypt"):
             answers = sorted(ev.glob("result_*.bin"))
             for f in answers:
                 shutil.copy(f, WORK / "pension")
             result["down_bytes"] = sum(f.stat().st_size for f in answers)
-            call([BUILD / "decrypt", "pension", "evaluator/pairs.txt", "counts.json"], "decrypt")
+            run_program([BUILD / "decrypt", "pension", "evaluator/pairs.txt", "counts.json"], "decrypt")
 
         twin = twin_counts(data)
         for p in json.loads((WORK / "counts.json").read_text())["pairs"]:
@@ -294,7 +309,7 @@ def replay(publish=write_run):
         failed["error"] = "No saved Fog run to replay yet."
         publish(failed)
         return failed
-    publish = _claim(publish)
+    publish, _ = _claim(publish)
     saved = json.loads(source.read_text())
     result = new_run("replay", "running")
     result["replay_of"] = saved["run_id"]
