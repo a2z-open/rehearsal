@@ -5,7 +5,7 @@
 // positions over each manager's reported long stock holdings).
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import type { Manager, Run } from '@/lib/run'
-import { PRODUCT_NAME } from '@/lib/run'
+import { MANAGER_ROLE_LABEL, PRODUCT_NAME } from '@/lib/run'
 import { cn } from '@/lib/utils'
 
 import { OverlapHistory } from './OverlapHistory'
@@ -56,12 +56,12 @@ const SIDES: { side: string; gets: string; gives: string }[] = [
     gives: 'A public key the managers use to encrypt their lists.',
   },
   {
-    side: 'Candidate manager',
-    gets: 'A low count shows that its top holdings differ from those of a current manager.',
+    side: MANAGER_ROLE_LABEL.candidate,
+    gets: 'A low count shows that its top holdings differ from those of a manager the pension already invests with.',
     gives: 'An encrypted stock list.',
   },
   {
-    side: 'Current manager',
+    side: MANAGER_ROLE_LABEL.current,
     gets: 'Helps the pension check for shared stocks while keeping its own holdings private.',
     gives: 'An encrypted stock list.',
   },
@@ -137,7 +137,7 @@ function WhyEachSide() {
           <TableBody>
             {SIDES.map((s) => (
               <TableRow key={s.side} className="align-top">
-                <TableCell className="py-3.5 text-[14px] font-semibold whitespace-normal">{s.side}</TableCell>
+                <TableCell className="py-3.5 text-[14px] font-semibold whitespace-normal wrap-anywhere">{s.side}</TableCell>
                 <TableCell className="py-3.5 text-[13.5px] leading-relaxed whitespace-normal">{s.gets}</TableCell>
                 <TableCell className="py-3.5 text-[13.5px] leading-relaxed whitespace-normal text-ink-muted">
                   {s.gives}

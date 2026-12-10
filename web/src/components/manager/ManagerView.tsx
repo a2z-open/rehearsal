@@ -8,7 +8,7 @@ import type { SlotFieldState } from '@/components/pension/SlotField'
 import { Badge } from '@/components/ui/badge'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import type { Manager, Position, Run } from '@/lib/run'
-import { formatBytes } from '@/lib/run'
+import { formatBytes, MANAGER_ROLE_LABEL } from '@/lib/run'
 import { cn } from '@/lib/utils'
 
 import { formatUsd, positionLabel, positionSecurity, positionValue } from './positions'
@@ -58,7 +58,7 @@ function PrivateList({ manager }: { manager: Manager }) {
             {positions.map((p, i) => (
               <TableRow key={`${p.slot ?? i}`}>
                 <TableCell className="mono-data text-ink-muted">{p.rank ?? i + 1}</TableCell>
-                <TableCell className="whitespace-normal">
+                <TableCell className="whitespace-normal wrap-anywhere">
                   <div className="text-[14px] font-medium">{positionLabel(p)}</div>
                   <div className="text-[12px] text-ink-muted">{positionSecurity(p)}</div>
                 </TableCell>
@@ -175,14 +175,14 @@ export function ManagerView({ manager, run, managers }: ManagerViewProps) {
     <div className="mx-auto flex max-w-[1040px] flex-col gap-6 px-4 py-5 sm:px-8 sm:py-8">
       <header>
         <p className="label-mono text-ink-muted">
-          {candidate ? 'Candidate manager' : 'Current manager'}
+          {MANAGER_ROLE_LABEL[manager.role]}
         </p>
         <h2 className="display mt-3 max-w-[900px] text-[32px] text-balance sm:text-[42px]">
           Your holdings stay private
         </h2>
         <p className="mt-3.5 max-w-[70ch] text-[14.5px] leading-relaxed text-ink-muted">
           {candidate
-            ? 'Show how much your holdings differ from the pension’s current managers.'
+            ? 'Show how much your holdings differ from the managers the pension already invests with.'
             : 'Help the pension compare its managers while keeping your stock list private.'}
         </p>
       </header>

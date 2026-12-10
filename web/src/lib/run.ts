@@ -88,6 +88,12 @@ export type RunSource = 'api' | 'mock'
 /** The product name. Every screen imports it from here. */
 export const PRODUCT_NAME = 'Umbra'
 
+export const MANAGER_ROLE_LABEL: Record<Manager['role'], string> = {
+  candidate: 'Manager being considered',
+  current: 'Manager we already invest with',
+}
+export const CURRENT_MANAGERS_LABEL = 'Managers we already invest with'
+
 export const STEP_ORDER: StepId[] = ['keygen', 'encrypt', 'send', 'compute', 'decrypt']
 
 // ---- reading the files defensively: the shape is agreed, the spelling of a key may differ ------------

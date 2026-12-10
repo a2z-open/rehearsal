@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import type { Manager, Run, RunSource } from '@/lib/run'
-import { MODE_LABEL, PRODUCT_NAME } from '@/lib/run'
+import { MANAGER_ROLE_LABEL, MODE_LABEL, PRODUCT_NAME } from '@/lib/run'
 import { cn } from '@/lib/utils'
 
 export type ViewAs = 'pension' | string
@@ -47,9 +47,9 @@ function RailItem({
         )}
       />
       <span className="min-w-0 flex-1">
-        <span className="flex flex-wrap items-baseline gap-x-2">
+        <span className="flex flex-col gap-0.5">
           <span className="text-[14px] font-medium">{title}</span>
-          {tag && <span className="label-mono shrink-0 text-ink-muted">{tag}</span>}
+          {tag && <span className="label-mono text-ink-muted">{tag}</span>}
         </span>
       </span>
     </button>
@@ -82,7 +82,7 @@ export function Rail({
               active={viewAs === m.id}
               onSelect={() => onViewAs(m.id)}
               title={m.name}
-              tag={m.role === 'candidate' ? 'Candidate' : 'Current'}
+              tag={MANAGER_ROLE_LABEL[m.role]}
             />
           ))}
         </div>

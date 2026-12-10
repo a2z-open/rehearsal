@@ -1,5 +1,6 @@
 // One result: how many of ten positions two managers share. A count and two names. Never a stock.
 import { Badge } from '@/components/ui/badge'
+import { CURRENT_MANAGERS_LABEL, MANAGER_ROLE_LABEL } from '@/lib/run'
 import type { RunPair, RunState } from '@/lib/run'
 import { cn } from '@/lib/utils'
 
@@ -24,7 +25,7 @@ export function PairCard({
       )}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-medium text-ink-muted">{includesCandidate ? 'Includes the candidate' : 'Current managers'}</span>
+        <span className="text-xs font-medium text-ink-muted">{includesCandidate ? MANAGER_ROLE_LABEL.candidate : CURRENT_MANAGERS_LABEL}</span>
         {/* the rule only judges pairs that include the candidate */}
         {count !== null && includesCandidate &&
           (review ? (
