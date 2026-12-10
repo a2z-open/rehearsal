@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react'
 
 import { ManagerView } from '@/components/manager/ManagerView'
-import { PensionView } from '@/components/pension/PensionView'
 import { ProofPanel } from '@/components/proof/ProofPanel'
 import { RunDetails } from '@/components/shell/RunDetails'
 import { Rail, TopBar } from '@/components/shell/Shell'
@@ -54,15 +53,10 @@ export default function App() {
               </div>
             </>
           ) : (
-            <>
-              <div className="mx-auto max-w-[1040px] px-4 sm:px-8">
-                <UmbraCheck run={run} online={online} start={start} managers={managers} />
-              </div>
-              <PensionView run={run} managers={managers} start={start} onStory={() => switchPage('story')} />
-              <div className="mx-auto max-w-[1040px] px-4 sm:px-8">
-                <UmbraFlow />
-              </div>
-            </>
+            <div className="mx-auto max-w-[1180px] px-4 sm:px-8">
+              <UmbraCheck run={run} online={online} start={start} managers={managers} />
+              <UmbraFlow />
+            </div>
           )}
         </main>
       </div>
