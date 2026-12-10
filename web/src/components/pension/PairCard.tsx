@@ -34,7 +34,7 @@ export function PairCard({
           (review ? (
             <Badge className="bg-coral text-paper-raised">Review</Badge>
           ) : (
-            <Badge variant="outline" className="text-ink-muted">Fine</Badge>
+            <Badge variant="outline" className="text-ink-muted">No review needed</Badge>
           ))}
       </div>
       </Depth>
