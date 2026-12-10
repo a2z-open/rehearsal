@@ -25,7 +25,8 @@ def twin(managers):
 def main():
     managers = json.load(open(os.path.join(ROOT, "data", "managers.json")))
     for m in managers["managers"]:  # the encoding needs ten distinct slots per manager
-        assert len({p["slot"] for p in m["top10"]}) == 10, m["id"]
+        if len({p["slot"] for p in m["top10"]}) != 10:
+            raise SystemExit(f"{m['id']}: top10 must hold ten distinct slots")
     rows = twin(managers)
     for row, shared in rows:
         print(f"{row['a']:>10} x {row['b']:<8} {row['count']}  ({', '.join(shared)})")

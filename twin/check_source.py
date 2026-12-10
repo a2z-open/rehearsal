@@ -21,7 +21,11 @@ from collections import defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UA = os.environ.get("SEC_USER_AGENT", "OverlapCheck hackathon-demo research@example.org")
-EXCLUDE_CLASS = re.compile(r"\b(WT|WTS|WARRANTS?|UNITS?|RIGHTS?|ETF)\b")
+EXCLUDE_CLASS = re.compile(r"\b(WT|WTS|WARRANTS?|UNITS?|ETF)\b")  # the fixture's list, no more
+# 13F rows carry no ETF flag, so match the big ETF families by issuer name.
+# ponytail: name list, not a full ETF registry; extend it if a new filing ranks an ETF.
+ETF_ISSUER = re.compile(r"\bETF\b|ISHARES|SPDR|VANGUARD .*(INDEX|ETF|FD)|INVESCO QQQ|SELECT SECTOR"
+                        r"|PROSHARES|DIREXION|WISDOMTREE|GLOBAL X|VANECK|SCHWAB STRATEGIC")
 
 
 def fetch(url):
@@ -32,8 +36,8 @@ def fetch(url):
 
 def slot_index(raw, want_sha):
     got = hashlib.sha256(raw).hexdigest()
-    if got != want_sha:
-        print(f"WARNING: dictionary sha256 {got} != fixture {want_sha}")
+    if got != want_sha:  # slot numbers depend on this exact file
+        sys.exit(f"FAIL: dictionary sha256 {got} != fixture {want_sha}")
     ids = sorted({line[:9] for line in raw.decode("latin-1").splitlines() if len(line) >= 9})
     return {c: i for i, c in enumerate(ids)}
 
@@ -48,10 +52,9 @@ def top_ten(xml_bytes):
         get = lambda t: (row.findtext(q(t), namespaces=ns) or "").strip()
         if get("putCall"):                                       # options
             continue
-        if row.findtext(f"{q('shrsOrPrnAmt')}/{q('sshPrnamtType')}", namespaces=ns).strip() != "SH":
+        if get(f"shrsOrPrnAmt/{q('sshPrnamtType')}") != "SH":
             continue                                             # bonds / principal amounts
-        title = get("titleOfClass").upper()
-        if EXCLUDE_CLASS.search(title) or "ETF" in get("nameOfIssuer").upper():
+        if EXCLUDE_CLASS.search(get("titleOfClass").upper()) or ETF_ISSUER.search(get("nameOfIssuer").upper()):
             continue
         cusip = get("cusip").upper()
         value[cusip] += int(float(get("value")))
