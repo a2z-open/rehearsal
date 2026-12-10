@@ -174,9 +174,10 @@ def fog_parts(seconds, start, marks):
     if not 0 <= at[0] <= at[1] <= at[2] <= seconds:
         return None
     first = [round(at[0], 3), round(at[1] - at[0], 3), round(at[2] - at[1], 3)]
-    labels = ["Asking for a Fog worker and getting one", "Recording the job on this computer",
-              "Packing and uploading the encrypted files", "Fog computes and sends the results back"]
-    return [{"label": label, "seconds": s} for label, s in zip(labels, first + [round(seconds - sum(first), 3)])]
+    names = [("Fog worker", "Asking for a Fog worker and getting one"), ("Record job", "Recording the job on this computer"),
+             ("Upload", "Packing and uploading the encrypted files"), ("Fog + results", "Fog computes and sends the results back")]
+    return [{"short": short, "label": label, "seconds": s}
+            for (short, label), s in zip(names, first + [round(seconds - sum(first), 3)])]
 
 
 @contextmanager

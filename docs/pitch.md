@@ -40,11 +40,12 @@ Targets add up to 2:50, which leaves ten seconds of slack.
 
 ## If a judge asks
 
-- **What does the evaluator hold?** Encrypted files and the pension's public key. No secret key and no evaluation key. Leaving the key out also halved the job's time on the Fog.
+- **What does the evaluator hold?** Encrypted files and the pension's public key. No secret key and no evaluation key. Leaving the key out also cut the Fog job from 703 instructions to 193.
 - **What does the pension learn?** One count per approved pair. Not which stocks.
 - **Can someone probe with fake lists?** In a real deployment the evaluator accepts only signed-in managers, one snapshot per quarter, and only pairs both managers approved. In the demo that is a label, not built.
 - **How strong is the noise?** About 16,000 times the 0 or 1 it hides. From that we calculate roughly a 1 in 10,000 chance of telling two candidate lists apart from one result. That is calculated, not measured. A larger encrypted file would push it far lower.
 - **Why doesn't the Fog add up the slots?** That needs 15 rotations and 15 extra keys of about 6 MiB each. Zero-sum noise gives the pension the same single number with one multiply and one add, and it is faster.
+- **Was the overlap growing?** For the candidate, yes. On June 30 Altimeter shared 5 top-ten positions with Tiger Global and 2 with Coatue. On September 30 it shared 6 and 4. Coatue and Tiger Global went the other way, from 6 to 5. The June counts are plaintext answers from the public filings in `data/managers_june.json`. We have not run June on the Fog.
 - **Could a manager lie about its top ten?** Yes. A real deployment would have its administrator or custodian sign the list.
 
 ## If the Fog is slow on stage

@@ -15,12 +15,21 @@ export type RunState = 'idle' | 'running' | 'done' | 'failed'
 export type StepState = 'waiting' | 'running' | 'done' | 'failed'
 export type StepId = 'keygen' | 'encrypt' | 'send' | 'compute' | 'decrypt'
 
+/** One part of a step's time. Only the compute step of a Fog run has parts, and they add up to its seconds. */
+export interface RunStepPart {
+  label: string
+  /** A few words for a tight row. The label is the full sentence. */
+  short: string
+  seconds: number
+}
+
 export interface RunStep {
   id: StepId
   who: string
   label: string
   state: StepState
   seconds: number | null
+  parts?: RunStepPart[]
 }
 
 export interface RunManager {
@@ -93,12 +102,18 @@ export function normalizeRun(raw: unknown): Run | null {
   if (!isObj(raw) || !Array.isArray(raw.steps)) return null
   const steps = raw.steps.filter(isObj).map((s, i): RunStep => {
     const id = (str(pick(s, 'id', 'step', 'name', 'key')) ?? STEP_ORDER[i] ?? 'keygen') as StepId
+    const parts = (Array.isArray(s.parts) ? s.parts : []).filter(isObj).flatMap((p): RunStepPart[] => {
+      const label = str(p.label)
+      const seconds = num(p.seconds)
+      return label !== null && seconds !== null ? [{ label, short: str(p.short) ?? label, seconds }] : []
+    })
     return {
       id,
       who: str(s.who) ?? '',
       label: str(s.label) ?? id,
       state: (str(s.state) ?? 'waiting') as StepState,
       seconds: num(s.seconds),
+      ...(parts.length > 0 ? { parts } : {}),
     }
   })
   const managers = (Array.isArray(raw.managers) ? raw.managers : []).filter(isObj).map(

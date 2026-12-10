@@ -1,98 +1,120 @@
 {
-  "run_id": "20261210-130639",
+  "run_id": "20261210-132720",
   "mode": "fog",
   "state": "done",
   "error": null,
-  "job_id": "2e89d00c-3961-4c5d-95b7-e77281e9d545",
+  "job_id": "b3ff732c-e3fa-4ab4-a315-8464c007bbce",
   "steps": [
     {
       "id": "keygen",
       "who": "pension",
       "label": "Pension makes its keys",
       "state": "done",
-      "seconds": 0.096
+      "seconds": 0.125
     },
     {
       "id": "encrypt",
       "who": "managers",
       "label": "Each manager encrypts its top ten",
       "state": "done",
-      "seconds": 0.205
+      "seconds": 0.223
     },
     {
       "id": "send",
       "who": "evaluator",
       "label": "Encrypted lists go to the evaluator",
       "state": "done",
-      "seconds": 0.005
+      "seconds": 0.014
     },
     {
       "id": "compute",
       "who": "fog",
       "label": "Fog compares the lists while they stay encrypted",
       "state": "done",
-      "seconds": 4.725
+      "seconds": 8.037,
+      "parts": [
+        {
+          "short": "Fog worker",
+          "label": "Asking for a Fog worker and getting one",
+          "seconds": 1.115
+        },
+        {
+          "short": "Record job",
+          "label": "Recording the job on this computer",
+          "seconds": 0.188
+        },
+        {
+          "short": "Upload",
+          "label": "Packing and uploading the encrypted files",
+          "seconds": 2.21
+        },
+        {
+          "short": "Fog + results",
+          "label": "Fog computes and sends the results back",
+          "seconds": 4.524
+        }
+      ]
     },
     {
       "id": "decrypt",
       "who": "pension",
       "label": "Pension decrypts three counts",
       "state": "done",
-      "seconds": 0.091
+      "seconds": 0.094
     }
   ],
   "managers": [
     {
       "id": "altimeter",
       "ciphertext_bytes": 2098221,
-      "fingerprint": "efd389cd"
+      "fingerprint": "0287ed44"
     },
     {
       "id": "tiger",
       "ciphertext_bytes": 2098221,
-      "fingerprint": "b81f007f"
+      "fingerprint": "1cdd4dfa"
     },
     {
       "id": "coatue",
       "ciphertext_bytes": 2098221,
-      "fingerprint": "b67b5473"
+      "fingerprint": "570e22d5"
     }
   ],
   "up_bytes": 14169794,
   "down_bytes": 4722216,
-  "total_seconds": 5.157,
+  "total_seconds": 8.53,
   "review_at": 6,
   "pairs": [
     {
       "a": "altimeter",
       "b": "tiger",
-      "decrypted": 5.999831,
+      "decrypted": 6.000052,
       "count": 6,
       "twin": 6,
-      "abs_error": 0.00017,
+      "abs_error": 5.2e-05,
       "match": true,
-      "largest_slot": 66477.3
+      "largest_slot": 71589.89
     },
     {
       "a": "altimeter",
       "b": "coatue",
-      "decrypted": 3.999996,
+      "decrypted": 4.000254,
       "count": 4,
       "twin": 4,
-      "abs_error": 4.1e-06,
+      "abs_error": 0.00025,
       "match": true,
-      "largest_slot": 66328.99
+      "largest_slot": 72942.22
     },
     {
       "a": "coatue",
       "b": "tiger",
-      "decrypted": 4.999891,
+      "decrypted": 5.000143,
       "count": 5,
       "twin": 5,
-      "abs_error": 0.00011,
+      "abs_error": 0.00014,
       "match": true,
-      "largest_slot": 77518.66
+      "largest_slot": 61029.77
     }
   ],
-  "max_abs_error": 0.00017
+  "max_abs_error": 0.00025
 }

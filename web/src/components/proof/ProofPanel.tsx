@@ -105,14 +105,27 @@ function Timing({ run }: { run: Run }) {
 
       <ul className="mt-3 flex flex-col gap-1.5">
         {run.steps.map((s) => (
-          <li key={s.id} className="flex items-center gap-2 text-[12.5px]">
-            <span className={cn('size-2 shrink-0 rounded-[2px]', STEP_SHADE[s.id])} />
-            <span className={cn('min-w-0 flex-1 truncate', s.state === 'waiting' && 'text-ink-muted')} title={s.label}>
-              {s.label}
-            </span>
-            <span className="mono-data shrink-0 text-ink-muted">
-              {s.state === 'done' ? formatSeconds(s.seconds) : s.state === 'running' ? 'running' : s.state === 'failed' ? 'failed' : '—'}
-            </span>
+          <li key={s.id} className="text-[12.5px]">
+            <div className="flex items-center gap-2">
+              <span className={cn('size-2 shrink-0 rounded-[2px]', STEP_SHADE[s.id])} />
+              <span className={cn('min-w-0 flex-1 truncate', s.state === 'waiting' && 'text-ink-muted')} title={s.label}>
+                {s.label}
+              </span>
+              <span className="mono-data shrink-0 text-ink-muted">
+                {s.state === 'done' ? formatSeconds(s.seconds) : s.state === 'running' ? 'running' : s.state === 'failed' ? 'failed' : '—'}
+              </span>
+            </div>
+            {/* Where a Fog step's seconds went: transfer and compute, as the Engine measured them. */}
+            {s.state === 'done' && s.parts && (
+              <ul className="mt-1 ml-[3px] grid grid-cols-2 gap-x-4 gap-y-0.5 border-l border-ink/15 pl-[13px] text-[11.5px] text-ink-muted">
+                {s.parts.map((p) => (
+                  <li key={p.label} className="flex items-center gap-2" title={p.label}>
+                    <span className="min-w-0 flex-1 truncate">{p.short}</span>
+                    <span className="mono-data shrink-0">{formatSeconds(p.seconds)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </li>
         ))}
       </ul>
