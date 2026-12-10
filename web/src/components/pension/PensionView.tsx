@@ -2,6 +2,8 @@
 import { ArrowRight } from 'lucide-react'
 import { useState } from 'react'
 
+import { CountUp, Depth, Reveal, Tilt } from '@/components/fx/fx'
+import { useFollowMouse } from '@/components/fx/motion'
 import { ProofPanel } from '@/components/proof/ProofPanel'
 import { RunDetails } from '@/components/shell/RunDetails'
 import type { Manager, Run, RunMode, RunPair } from '@/lib/run'
@@ -46,6 +48,7 @@ function SealedFile({ manager, run }: { manager: Manager; run: Run }) {
 function Decision({
   run, candidate, reviewedPair, managers,
 }: { run: Run; candidate: Manager; reviewedPair?: RunPair; managers: Manager[] }) {
+  const follow = useFollowMouse<HTMLElement>()
   if (run.state !== 'done') {
     const title = {
       idle: 'Check for shared stocks',
@@ -82,7 +85,7 @@ function Decision({
   const other = managerName(managers, reviewedPair.a === candidate.id ? reviewedPair.b : reviewedPair.a)
 
   return (
-    <section role="status" className="result-gradient rounded-xl border p-5 sm:p-7">
+    <section role="status" {...follow} className="result-gradient rounded-xl border p-5 sm:p-7">
       <div className="grid items-center gap-5 sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] sm:gap-7">
         <div>
           <h2 className="display max-w-[18ch] text-[30px] sm:text-[38px] lg:text-[44px]">
@@ -94,14 +97,20 @@ function Decision({
           </p>
         </div>
 
-        <div className="min-w-0 rounded-lg border border-white/85 bg-white/95 p-4 shadow-[0_10px_28px_#25366d1a] sm:p-5">
-          <p className="text-sm font-medium text-ink-muted">Stocks in both top 10 lists</p>
-          <div className="mt-2 flex items-baseline gap-2">
-            <strong className="display text-[50px] leading-none tabular-nums text-violet sm:text-[60px]">{reviewedPair.count}</strong>
+        <Tilt max={10} className="min-w-0 rounded-lg border border-white/85 bg-white/95 p-4 shadow-[0_10px_28px_#25366d1a] sm:p-5">
+          <Depth z={14}>
+            <p className="text-sm font-medium text-ink-muted">Stocks in both top 10 lists</p>
+          </Depth>
+          <Depth z={46} className="mt-2 flex items-baseline gap-2">
+            <strong className="display text-[50px] leading-none tabular-nums text-violet sm:text-[60px]">
+              <CountUp value={reviewedPair.count} />
+            </strong>
             <span className="text-lg text-ink-muted">of 10</span>
-          </div>
-          <p className="mt-3 text-sm font-semibold">{candidate.name} and {other}</p>
-        </div>
+          </Depth>
+          <Depth z={24}>
+            <p className="mt-3 text-sm font-semibold">{candidate.name} and {other}</p>
+          </Depth>
+        </Tilt>
       </div>
 
       <div className="mt-5 flex items-start gap-2 border-t border-ink/10 pt-4 text-sm">
@@ -137,7 +146,9 @@ export function PensionView({ run, managers, start }: PensionViewProps) {
 
   return (
     <div className="mx-auto flex max-w-[1040px] flex-col gap-5 px-4 py-5 sm:gap-6 sm:px-8 sm:py-8">
-      <Decision run={run} candidate={candidate} reviewedPair={reviewedPair} managers={managers} />
+      <Reveal>
+        <Decision run={run} candidate={candidate} reviewedPair={reviewedPair} managers={managers} />
+      </Reveal>
 
       {(run.state === 'done' || run.pairs.length > 0) && results.length > 0 && (
         <section aria-labelledby="pair-results">
@@ -145,7 +156,8 @@ export function PensionView({ run, managers, start }: PensionViewProps) {
             {reviewedPair ? 'Other comparisons' : 'Comparison results'}
           </h3>
           <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-3 sm:gap-4">
-            {results.map(({ a, b, includesCandidate, pair }) => (
+            {results.map(({ a, b, includesCandidate, pair }, i) => (
+              <Reveal key={`${a.id}-${b.id}`} delay={120 + i * 90} className="min-w-0">
               <PairCard
                 key={`${a.id}-${b.id}`}
                 nameA={a.name}
@@ -155,11 +167,13 @@ export function PensionView({ run, managers, start }: PensionViewProps) {
                 includesCandidate={includesCandidate}
                 runState={run.state}
               />
+              </Reveal>
             ))}
           </div>
         </section>
       )}
 
+      <Reveal delay={200}>
       <RunDetails expandByDefault={run.state !== 'done'}>
         <div className="flex min-w-0 flex-col gap-4">
           <Pipeline
@@ -186,6 +200,7 @@ export function PensionView({ run, managers, start }: PensionViewProps) {
           </section>
         </div>
       </RunDetails>
+      </Reveal>
     </div>
   )
 }

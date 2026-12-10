@@ -28,7 +28,10 @@ export function OverlapHistory() {
                   <span className="text-xs text-ink-muted">{date}</span>
                   <span className="mono-data font-medium">{count} of 10</span>
                   <div aria-hidden="true" className="col-span-2 h-2 rounded-sm bg-violet-soft">
-                    <div className={cn('h-full rounded-sm', color)} style={{ width: `${count * 10}%` }} />
+                    <div
+                      className={cn('bar-fill h-full origin-left rounded-sm transition-[scale] duration-700 ease-out motion-reduce:transition-none', color)}
+                      style={{ width: `${count * 10}%`, transitionDelay: date === 'June 30' ? '200ms' : '450ms' }}
+                    />
                   </div>
                 </li>
               ))}

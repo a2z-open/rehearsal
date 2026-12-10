@@ -36,63 +36,135 @@ const SEALED: [string, number][] = [
 ]
 const IDLE = 'rgba(232,236,255,0.1)'
 
+/** How many slots an encrypted file holds. Each drawn dot stands for an equal share of them. */
+const FILE_SLOTS = 32768
+
 export function SlotField({
-  seed, state, cols = 44, rows = 7, className,
-}: { seed: string; state: SlotFieldState; cols?: number; rows?: number; className?: string }) {
+  seed, state, cols = 44, rows = 7, className, highlightSlot = null,
+}: {
+  seed: string
+  state: SlotFieldState
+  cols?: number
+  rows?: number
+  className?: string
+  /** A stock ID (slot in the file) to light up, for the manager hovering its own position. */
+  highlightSlot?: number | null
+}) {
   const ref = useRef<HTMLCanvasElement>(null)
+  // where the cursor is over the field, in canvas pixels; null when it is elsewhere
+  const pointer = useRef<{ x: number; y: number } | null>(null)
+  const wake = useRef<() => void>(() => {})
 
   useEffect(() => {
     const canvas = ref.current
     if (!canvas) return
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    let frame = 0
+    const lit = highlightSlot === null ? -1 : Math.min(cols * rows - 1, Math.floor((highlightSlot / FILE_SLOTS) * cols * rows))
+    let raf = 0
+    let width = 0
+    let cell = 0
 
-    const draw = () => {
-      const width = canvas.clientWidth
+    const size = () => {
+      width = canvas.clientWidth
       if (width === 0) return
-      const cell = width / cols
+      cell = width / cols
       const height = cell * rows
       const dpr = window.devicePixelRatio || 1
       canvas.width = Math.round(width * dpr)
       canvas.height = Math.round(height * dpr)
       canvas.style.height = `${height}px`
+    }
+
+    const draw = (now: number) => {
+      if (width === 0) return
       const ctx = canvas.getContext('2d')
       if (!ctx) return
-      ctx.scale(dpr, dpr)
-      ctx.clearRect(0, 0, width, height)
-      const random = mulberry32(hash(seed) + (state === 'working' ? frame * 7919 : 0))
+      const dpr = window.devicePixelRatio || 1
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      ctx.clearRect(0, 0, width, cell * rows)
+      const frame = state === 'working' && !reduced ? Math.floor(now / 95) : 0
+      const random = mulberry32(hash(seed) + frame * 7919)
       const r = cell * 0.34
+      const p = reduced ? null : pointer.current
       for (let y = 0; y < rows; y++) {
         for (let x = 0; x < cols; x++) {
           const v = random()
+          const cx = x * cell + cell / 2
+          const cy = y * cell + cell / 2
+          // a ripple that spreads out from the cursor and fades with distance
+          let wave = 0
+          if (p) {
+            const d = Math.hypot(cx - p.x, cy - p.y) / cell
+            wave = Math.exp(-d / 3.2) * (0.55 + 0.45 * Math.sin(d * 1.3 - now * 0.007))
+          }
           ctx.fillStyle = state === 'idle' ? IDLE : SEALED.find(([, share]) => v <= share)![0]
           ctx.beginPath()
-          ctx.arc(x * cell + cell / 2, y * cell + cell / 2, r, 0, Math.PI * 2)
+          ctx.arc(cx, cy, r * (1 + 0.75 * wave), 0, Math.PI * 2)
           ctx.fill()
+          if (wave > 0.05) {
+            ctx.fillStyle = `rgba(255,255,255,${(0.45 * wave).toFixed(3)})`
+            ctx.fill()
+          }
         }
+      }
+      if (lit >= 0) {
+        const cx = (lit % cols) * cell + cell / 2
+        const cy = Math.floor(lit / cols) * cell + cell / 2
+        const pulse = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(now * 0.006)
+        ctx.save()
+        ctx.shadowColor = '#c9bfff'
+        ctx.shadowBlur = cell * (1.2 + pulse)
+        ctx.fillStyle = '#ffffff'
+        ctx.beginPath()
+        ctx.arc(cx, cy, r * 1.5, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.restore()
+        ctx.strokeStyle = `rgba(201,191,255,${(0.9 - 0.6 * pulse).toFixed(3)})`
+        ctx.lineWidth = 1.5
+        ctx.beginPath()
+        ctx.arc(cx, cy, r * (2.4 + 1.6 * pulse), 0, Math.PI * 2)
+        ctx.stroke()
       }
     }
 
-    draw()
-    const observer = new ResizeObserver(draw)
-    observer.observe(canvas)
-    let timer = 0
-    if (state === 'working' && !reduced) {
-      timer = window.setInterval(() => {
-        frame += 1
-        draw()
-      }, 95)
+    // Animate only while something moves: the cursor is over the field, a slot is lit, or it is encrypting.
+    const animating = () => !reduced && (pointer.current !== null || lit >= 0 || state === 'working')
+    const loop = (now: number) => {
+      draw(now)
+      raf = animating() ? requestAnimationFrame(loop) : 0
     }
+    wake.current = () => {
+      if (!raf) raf = requestAnimationFrame(loop)
+    }
+
+    size()
+    draw(performance.now())
+    wake.current()
+    const observer = new ResizeObserver(() => {
+      size()
+      draw(performance.now())
+    })
+    observer.observe(canvas)
     return () => {
       observer.disconnect()
-      window.clearInterval(timer)
+      cancelAnimationFrame(raf)
+      wake.current = () => {}
     }
-  }, [seed, state, cols, rows])
+  }, [seed, state, cols, rows, highlightSlot])
 
   return (
     <canvas
       ref={ref}
       role="img"
+      onPointerMove={(e) => {
+        const box = e.currentTarget.getBoundingClientRect()
+        pointer.current = { x: e.clientX - box.left, y: e.clientY - box.top }
+        wake.current()
+      }}
+      onPointerLeave={() => {
+        pointer.current = null
+        wake.current()
+      }}
       aria-label={
         state === 'sealed'
           ? 'Encrypted file. Only the pension’s secret key can unlock it.'

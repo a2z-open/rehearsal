@@ -2,6 +2,9 @@
 // Its own ten positions, marked private. Its encrypted file. What you send, and what the
 // pension learns. A manager never sees another manager's list, and never sees a count.
 import { ArrowRight, EyeOff, Lock, Send } from 'lucide-react'
+import { useState } from 'react'
+
+import { Reveal, Scramble } from '@/components/fx/fx'
 
 import { SlotField } from '@/components/pension/SlotField'
 import type { SlotFieldState } from '@/components/pension/SlotField'
@@ -29,7 +32,9 @@ function PositionsTotal({ positions }: { positions: Position[] }) {
   )
 }
 
-function PrivateList({ manager }: { manager: Manager }) {
+function PrivateList({
+  manager, encrypting, burst, onHover,
+}: { manager: Manager; encrypting: boolean; burst: number; onHover: (slot: number | null) => void }) {
   const positions: Position[] = [...manager.positions].sort((x, y) => (x.rank ?? 99) - (y.rank ?? 99))
   return (
     <section aria-label="Your 10 largest holdings" className="min-w-0 rounded-xl border bg-paper-raised">
@@ -56,11 +61,20 @@ function PrivateList({ manager }: { manager: Manager }) {
           </TableHeader>
           <TableBody>
             {positions.map((p, i) => (
-              <TableRow key={`${p.slot ?? i}`}>
+              <TableRow
+                key={`${p.slot ?? i}`}
+                onPointerEnter={() => onHover(p.slot ?? null)}
+                onPointerLeave={() => onHover(null)}
+                className="cursor-default transition-colors hover:bg-violet-soft/60"
+              >
                 <TableCell className="mono-data text-ink-muted">{p.rank ?? i + 1}</TableCell>
                 <TableCell className="whitespace-normal wrap-anywhere">
-                  <div className="text-[14px] font-medium">{positionLabel(p)}</div>
-                  <div className="text-[12px] text-ink-muted">{positionSecurity(p)}</div>
+                  <div className="text-[14px] font-medium">
+                    <Scramble text={positionLabel(p)} active={encrypting} burst={burst} />
+                  </div>
+                  <div className="text-[12px] text-ink-muted">
+                    <Scramble text={positionSecurity(p)} active={encrypting} burst={burst} />
+                  </div>
                 </TableCell>
                 <TableCell className="mono-data text-right">{formatUsd(positionValue(p))}</TableCell>
                 <TableCell className="mono-data text-right text-ink-muted">{p.slot ?? '—'}</TableCell>
@@ -77,7 +91,7 @@ function PrivateList({ manager }: { manager: Manager }) {
   )
 }
 
-function EncryptedFile({ manager, run }: { manager: Manager; run: Run }) {
+function EncryptedFile({ manager, run, hoveredSlot }: { manager: Manager; run: Run; hoveredSlot: number | null }) {
   const file = run.managers.find((m) => m.id === manager.id)
   const encrypt = run.steps.find((s) => s.id === 'encrypt')
   const send = run.steps.find((s) => s.id === 'send')
@@ -105,7 +119,19 @@ function EncryptedFile({ manager, run }: { manager: Manager; run: Run }) {
       </div>
       <p className="mt-2.5 text-[14px] leading-snug text-on-night/85">{status}</p>
 
-      <SlotField seed={file?.fingerprint ?? manager.id} state={state} className="mt-4" />
+      <SlotField
+        seed={file?.fingerprint ?? manager.id}
+        state={state}
+        highlightSlot={state === 'sealed' ? hoveredSlot : null}
+        className="mt-4"
+      />
+      <p className="mt-2 text-[12px] text-on-night-muted">
+        {state === 'sealed'
+          ? hoveredSlot !== null
+            ? `Stock ID ${hoveredSlot} sits at the glowing dot. Without the key it looks like any other.`
+            : 'Point at one of your stocks to see where it sits in the file.'
+          : '\u00a0'}
+      </p>
 
       <dl className="mt-4 flex flex-col gap-2">
         {[
@@ -171,8 +197,19 @@ function Flow({ manager, managers }: { manager: Manager; managers: Manager[] }) 
 
 export function ManagerView({ manager, run, managers }: ManagerViewProps) {
   const candidate = manager.role === 'candidate'
+  const [hoveredSlot, setHoveredSlot] = useState<number | null>(null)
+  const encryptState = run.steps.find((s) => s.id === 'encrypt')?.state
+  const encrypting = encryptState === 'running'
+  // Scramble the names each time the encrypt step starts or finishes, even if it was too quick to see.
+  const [lastEncrypt, setLastEncrypt] = useState(encryptState)
+  const [burst, setBurst] = useState(0)
+  if (encryptState !== lastEncrypt) {
+    setLastEncrypt(encryptState)
+    if (encryptState === 'running' || encryptState === 'done') setBurst((b) => b + 1)
+  }
   return (
     <div className="mx-auto flex max-w-[1040px] flex-col gap-6 px-4 py-5 sm:px-8 sm:py-8">
+      <Reveal as="div">
       <header>
         <p className="label-mono text-ink-muted">
           {MANAGER_ROLE_LABEL[manager.role]}
@@ -186,13 +223,20 @@ export function ManagerView({ manager, run, managers }: ManagerViewProps) {
             : 'Help the pension compare its managers while keeping your stock list private.'}
         </p>
       </header>
+      </Reveal>
 
       <div className="grid min-w-0 items-start gap-4 md:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
-        <PrivateList manager={manager} />
-        <EncryptedFile manager={manager} run={run} />
+        <Reveal delay={80} className="min-w-0">
+          <PrivateList manager={manager} encrypting={encrypting} burst={burst} onHover={setHoveredSlot} />
+        </Reveal>
+        <Reveal delay={180} className="min-w-0 md:sticky md:top-6">
+          <EncryptedFile manager={manager} run={run} hoveredSlot={hoveredSlot} />
+        </Reveal>
       </div>
 
-      <Flow manager={manager} managers={managers} />
+      <Reveal delay={120}>
+        <Flow manager={manager} managers={managers} />
+      </Reveal>
     </div>
   )
 }

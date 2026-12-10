@@ -3,6 +3,7 @@
 //
 // The 65.3% and 49.9% figures were recomputed from data/managers.json (value of the six shared
 // positions over each manager's reported long stock holdings).
+import { CountUp, Depth, Reveal, Tilt } from '@/components/fx/fx'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import type { Manager, Run } from '@/lib/run'
 import { MANAGER_ROLE_LABEL, PRODUCT_NAME } from '@/lib/run'
@@ -102,15 +103,25 @@ function Timeline() {
 function Stakes() {
   return (
     <section aria-label="The overlap" className="grid gap-4 sm:grid-cols-3">
-      {[
-        ['6 of 10', 'stocks appear in both top 10 lists.'],
-        ['65.3%', 'of Altimeter’s reported stock value was in those 6 stocks.'],
-        ['49.9%', 'of Tiger Global’s reported stock value was in those 6 stocks.'],
-      ].map(([n, t]) => (
-        <div key={n} className="rounded-xl border bg-paper-raised p-5">
-          <div className="display text-[48px] leading-none tabular-nums">{n}</div>
-          <p className="mt-2.5 text-[13px] leading-relaxed text-ink-muted">{t}</p>
-        </div>
+      {(
+        [
+          [6, 0, ' of 10', 'stocks appear in both top 10 lists.'],
+          [65.3, 1, '%', 'of Altimeter’s reported stock value was in those 6 stocks.'],
+          [49.9, 1, '%', 'of Tiger Global’s reported stock value was in those 6 stocks.'],
+        ] as const
+      ).map(([n, decimals, suffix, t], i) => (
+        <Reveal key={t} delay={i * 110}>
+          <Tilt className="h-full rounded-xl border bg-paper-raised p-5">
+            <Depth z={40}>
+              <div className="display text-[48px] leading-none tabular-nums">
+                <CountUp value={n} decimals={decimals} suffix={suffix} duration={1100} />
+              </div>
+            </Depth>
+            <Depth z={16}>
+              <p className="mt-2.5 text-[13px] leading-relaxed text-ink-muted">{t}</p>
+            </Depth>
+          </Tilt>
+        </Reveal>
       ))}
       <p className="col-span-full -mt-1 text-[12.5px] text-ink-muted">
         The public reports came out on November 16 and show what each manager held on September 30.
@@ -154,16 +165,18 @@ function WhyEachSide() {
 export function StoryPanel(_props: StoryPanelProps) {
   return (
     <div className="mx-auto flex max-w-[1040px] flex-col gap-6 px-4 py-5 sm:px-8 sm:py-8">
+      <Reveal>
       <header>
         <p className="label-mono text-ink-muted">Fall 2026</p>
         <h2 className="display mt-3 max-w-[900px] text-[32px] text-balance sm:text-[42px]">
           Two managers held the same stocks. The public found out weeks later.
         </h2>
       </header>
-      <Timeline />
+      </Reveal>
+      <Reveal delay={80}><Timeline /></Reveal>
       <Stakes />
-      <OverlapHistory />
-      <WhyEachSide />
+      <Reveal><OverlapHistory /></Reveal>
+      <Reveal><WhyEachSide /></Reveal>
     </div>
   )
 }

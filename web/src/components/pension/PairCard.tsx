@@ -1,4 +1,5 @@
 // One result: how many of ten positions two managers share. A count and two names. Never a stock.
+import { CountUp, Depth, Tilt } from '@/components/fx/fx'
 import { Badge } from '@/components/ui/badge'
 import { CURRENT_MANAGERS_LABEL, MANAGER_ROLE_LABEL } from '@/lib/run'
 import type { RunPair, RunState } from '@/lib/run'
@@ -18,12 +19,14 @@ export function PairCard({
   const review = count !== null && count >= reviewAt
 
   return (
-    <article
+    <Tilt
       className={cn(
-        'flex min-w-0 flex-col rounded-xl border bg-paper-raised p-4',
+        'flex h-full min-w-0 flex-col rounded-xl border bg-paper-raised p-4',
         review && 'border-coral/70',
       )}
     >
+      <article className="contents">
+      <Depth z={10} className="flex flex-wrap items-center justify-between gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-medium text-ink-muted">{includesCandidate ? MANAGER_ROLE_LABEL.candidate : CURRENT_MANAGERS_LABEL}</span>
         {/* the rule only judges pairs that include the candidate */}
@@ -34,11 +37,12 @@ export function PairCard({
             <Badge variant="outline" className="text-ink-muted">Fine</Badge>
           ))}
       </div>
+      </Depth>
 
-      <div className="mt-3 flex items-baseline gap-2">
+      <Depth z={40} className="mt-3 flex items-baseline gap-2">
         {count !== null ? (
           <span className={cn('display text-[44px] tabular-nums', review && 'text-coral')}>
-            {count}
+            <CountUp key={count} value={count} duration={700} />
           </span>
         ) : (
           <span
@@ -47,21 +51,28 @@ export function PairCard({
           />
         )}
         <span className="text-lg text-ink-muted">of 10</span>
-      </div>
+      </Depth>
 
       {/* ten places, filled from the left: this shows how many, and deliberately not which */}
-      <div className="mt-3 flex gap-1.5" aria-hidden="true">
+      <Depth z={22} className="mt-3 flex gap-1.5">
+      <div className="flex flex-1 gap-1.5" aria-hidden="true">
         {Array.from({ length: 10 }, (_, i) => (
-          <span
-            key={i}
-            className={cn(
-              'h-1.5 flex-1 rounded-[2px]',
-              count !== null && i < count ? (review ? 'bg-coral' : 'bg-violet') : 'bg-paper-sunk',
-            )}
-          />
+          <span key={i} className="h-1.5 flex-1 overflow-hidden rounded-[2px] bg-paper-sunk">
+            {/* each filled place grows in after the one before it */}
+            <span
+              className={cn(
+                'bar-fill block h-full origin-left transition-transform duration-300 ease-out motion-reduce:transition-none',
+                review ? 'bg-coral' : 'bg-violet',
+                count !== null && i < count ? 'scale-x-100' : 'scale-x-0',
+              )}
+              style={{ transitionDelay: count !== null && i < count ? `${150 + i * 70}ms` : '0ms' }}
+            />
+          </span>
         ))}
       </div>
+      </Depth>
 
+      <Depth z={16}>
       <div className="mt-3 text-[14px] leading-snug font-medium">
         {nameA} <span className="font-normal text-ink-muted">and</span> {nameB}
       </div>
@@ -74,6 +85,8 @@ export function PairCard({
               ? 'The check ended before this count was ready.'
               : 'Run the check to see the count.'}
       </p>
-    </article>
+      </Depth>
+      </article>
+    </Tilt>
   )
 }
