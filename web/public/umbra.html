@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Umbra</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono/500.css">
+<style>
+:root {
+  --bg: #ffffff;
+  --ink: #0a0a0a;
+  --muted: rgba(10, 10, 10, .58);
+  --faint: rgba(10, 10, 10, .3);
+  --line: rgba(10, 10, 10, .1);
+  --line-strong: rgba(10, 10, 10, .2);
+  --sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--bg); scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ---------- navigation ---------- */
+nav.top {
+  position: fixed; inset: 0 0 auto 0; z-index: 20; height: 4.25rem;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 2rem;
+  transition: background-color .35s, border-color .35s; border-bottom: 1px solid transparent;
+}
+nav.top.solid { background: rgba(255, 255, 255, .94); border-color: var(--line); }
+.links { display: flex; gap: 1.75rem; font-family: var(--mono); font-size: .875rem; color: var(--muted); }
+.links a { transition: color .2s; }
+.links a:hover { color: var(--ink); }
+.wordmark { display: flex; align-items: center; gap: .7rem; font-weight: 500; font-size: 1.05rem; letter-spacing: .42em; padding-left: .42em; }
+.cta { justify-self: end; background: var(--ink); color: #fff; font-family: var(--mono); font-size: .875rem; font-weight: 500; padding: .6rem 1.05rem; border-radius: 4px; transition: background-color .2s, transform .12s; }
+.cta:hover { background: #2b2b2b; }
+.cta:active { transform: scale(.97); }
+
+/* ---------- hero: the umbra rises, ringed by its penumbra ---------- */
+.hero { position: relative; height: 100vh; min-height: 640px; overflow: hidden; --p: 0; }
+.moon {
+  position: absolute; left: 50%; width: 320vw; height: 320vw; border-radius: 50%;
+  top: calc(71% - 10vw - var(--p) * 34%);
+  transform: translateX(-50%);
+  background: radial-gradient(circle closest-side, #0a0a0a 93.75%, #cfcfcf 93.85%, #f3f3f3 98.6%, #fff 100%);
+  box-shadow: inset 0 0 0 1px rgba(10, 10, 10, .09);
+  animation: rise 2.6s cubic-bezier(.2, .7, .1, 1) both;
+}
+@keyframes rise { from { top: calc(95% - 10vw); } }
+.hero h1 {
+  position: absolute; left: 50%; top: 36%; transform: translate(-50%, calc(-50% - var(--p) * 6vh)); width: min(92vw, 70rem);
+  text-align: center; font-weight: 300; font-size: clamp(3.2rem, 7.4vw, 7rem); line-height: 1.02; letter-spacing: -.03em; color: var(--ink);
+  animation: lift 1.8s .35s cubic-bezier(.2, .8, .2, 1) both;
+}
+@keyframes lift { from { opacity: 0; transform: translate(-50%, -42%); } }
+.ticker { position: absolute; right: 2rem; bottom: 2.25rem; display: flex; align-items: stretch; gap: 1.25rem; }
+.ticker .window { height: 1.5rem; overflow: hidden; font-family: var(--mono); font-size: .9375rem; color: #fff; text-align: right; align-self: center; }
+.ticker .strip { transition: transform .8s cubic-bezier(.3, 1.2, .3, 1); }
+.ticker .strip p { height: 1.5rem; line-height: 1.5rem; white-space: nowrap; }
+.ticker .rule { width: 1px; height: 6.5rem; background: linear-gradient(#fff, rgba(255, 255, 255, 0)); }
+.credit { position: absolute; left: 2rem; bottom: 2.25rem; font-family: var(--mono); font-size: .875rem; color: rgba(255, 255, 255, .62); max-width: 22rem; line-height: 1.5; }
+
+/* ---------- sections ---------- */
+section { position: relative; padding: 9rem 2rem; }
+.wrap { max-width: 78rem; margin: 0 auto; }
+.stem { width: 1px; height: 5.5rem; margin: 0 auto 3rem; background: linear-gradient(rgba(10, 10, 10, 0), var(--ink)); }
+.statement { text-align: center; font-weight: 300; font-size: clamp(2rem, 3.9vw, 3.6rem); line-height: 1.12; letter-spacing: -.025em; max-width: 60rem; margin: 0 auto; text-wrap: balance; }
+.statement .dim { color: var(--faint); }
+h2 { font-weight: 300; font-size: clamp(2.2rem, 4.2vw, 3.8rem); line-height: 1.06; letter-spacing: -.028em; text-wrap: balance; }
+.lede { color: var(--muted); font-size: 1.125rem; line-height: 1.55; max-width: 34rem; }
+
+/* the 47 days */
+.gap-head { display: grid; grid-template-columns: 1.1fr 1fr; gap: 4rem; align-items: end; }
+.days { margin-top: 5rem; position: relative; }
+.ticks { display: grid; grid-template-columns: repeat(48, 1fr); align-items: end; height: 7rem; }
+.ticks i { display: block; width: 2px; justify-self: center; height: 34%; background: rgba(10, 10, 10, .15); border-radius: 1px; }
+.ticks i.hidden { background: rgba(10, 10, 10, .3); height: 60%; }
+.ticks i.mark, .ticks i.sell { height: 100%; width: 3px; background: var(--ink); }
+.events { display: grid; grid-template-columns: repeat(48, 1fr); margin-top: 1.1rem; font-size: .9375rem; }
+.events div { line-height: 1.45; }
+.events .d { font-family: var(--mono); font-size: .875rem; color: var(--muted); margin-bottom: .25rem; }
+.events .e1 { grid-column: 1 / span 14; }
+.events .e2 { grid-column: 26 / span 11; text-align: right; }
+.events .e3 { grid-column: 37 / span 12; text-align: right; }
+.events .e2 .d { color: var(--ink); }
+
+/* how it works */
+.how-head { text-align: center; }
+.how-head .lede { margin: 1.25rem auto 0; text-align: center; }
+.flow { margin-top: 4rem; width: 100%; height: auto; display: block; overflow: visible; }
+.flow .node rect { fill: #fff; stroke: var(--line-strong); }
+.flow .node.core rect { fill: var(--ink); stroke: none; }
+.flow text { font-family: var(--sans); fill: var(--ink); font-size: 17px; }
+.flow text.m { font-family: var(--mono); fill: var(--muted); font-size: 13.5px; }
+.flow .node.core text { fill: #fff; }
+.flow .node.core text.m { fill: rgba(255, 255, 255, .65); }
+.flow .wire { fill: none; stroke: rgba(10, 10, 10, .22); stroke-width: 1.2; }
+.flow .wire.key { stroke-dasharray: 3 6; stroke: rgba(10, 10, 10, .4); }
+.steps4 { margin-top: 4rem; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5rem; }
+.steps4 div { border-top: 1px solid var(--line-strong); padding-top: 1.1rem; }
+.steps4 h3 { font-weight: 500; font-size: 1.0625rem; margin-bottom: .5rem; }
+.steps4 p { color: var(--muted); font-size: .9875rem; line-height: 1.55; }
+
+/* the showcase panel with the working check */
+.showcase { padding-top: 6rem; }
+.grid-bg { position: absolute; inset: 0; pointer-events: none;
+  background-image: linear-gradient(rgba(10, 10, 10, .05) 1px, transparent 1px), linear-gradient(90deg, rgba(10, 10, 10, .05) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 70%, transparent); mask-image: linear-gradient(transparent, #000 18%, #000 70%, transparent); }
+.show-head { display: flex; justify-content: space-between; align-items: end; gap: 3rem; margin-bottom: 3.5rem; }
+.panel { position: relative; max-width: 86rem; margin: 0 auto 4rem; height: clamp(640px, calc(100vh - 7rem), 860px); scroll-margin-top: 5.5rem; }
+.screen { position: absolute; inset: 0; border-radius: 26px; overflow: hidden; background: #fff; border: 1px solid var(--line-strong);
+  box-shadow: 0 40px 100px -50px rgba(10, 10, 10, .35); }
+#stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
+#stage.dragging { cursor: grabbing; }
+body.no-stage #stage { display: none; }
+.p-ui { position: absolute; inset: 0; z-index: 1; pointer-events: none; display: grid; grid-template-columns: minmax(16rem, 25rem) 1fr minmax(16rem, 23rem); grid-template-rows: 1fr auto auto; column-gap: 2rem; padding: 2rem 2.25rem 1.6rem;
+  text-shadow: 0 1px 12px #fff, 0 0 3px #fff; }
+.p-ui button { pointer-events: auto; }
+.p-ui::after { content: ''; position: absolute; inset: auto 0 0 0; height: 11rem; z-index: -1; background: linear-gradient(to top, rgba(255, 255, 255, .95) 55%, rgba(255, 255, 255, 0)); }
+.ask h3 { font-weight: 400; font-size: clamp(1.4rem, 1.9vw, 1.85rem); line-height: 1.16; letter-spacing: -.02em; text-wrap: balance; }
+.actions { margin-top: 1.6rem; display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; }
+.run { height: 3.25rem; padding: 0 1.4rem; border-radius: 6px; background: var(--ink); color: #fff; font-weight: 600; font-size: 1rem; text-shadow: none; transition: transform .12s cubic-bezier(.3, .7, .4, 1.4), background-color .2s, color .2s; }
+.run:hover { background: #2b2b2b; }
+.run:active { transform: scale(.965); }
+.run:disabled { background: rgba(10, 10, 10, .08); color: var(--muted); cursor: default; transform: none; }
+.ghost { color: var(--muted); font-family: var(--mono); font-size: .875rem; padding: .45rem 0; border-bottom: 1px solid var(--line-strong); transition: color .2s, border-color .2s; }
+.ghost:hover { color: var(--ink); border-color: var(--ink); }
+.ghost[hidden] { display: none; }
+.modes { margin-top: 1.25rem; display: inline-flex; padding: 3px; gap: 2px; border: 1px solid var(--line-strong); border-radius: 6px; background: #fff; }
+.modes[hidden] { display: none; }
+.modes button { padding: .3rem .75rem; border-radius: 4px; color: var(--muted); font-family: var(--mono); font-size: .875rem; transition: background-color .2s, color .2s; }
+.modes button[aria-checked="true"] { background: var(--ink); color: #fff; text-shadow: none; }
+.modes button:disabled { opacity: .4; cursor: default; }
+.answer { grid-column: 3; }
+.count { display: flex; align-items: flex-end; gap: .7rem; }
+.roll { height: 1em; overflow: hidden; font-size: clamp(5.5rem, 8.5vw, 8.5rem); font-weight: 400; line-height: 1; letter-spacing: -.035em; }
+.roll .strip { display: flex; flex-direction: column; transition: transform 1.05s cubic-bezier(.18, 1.18, .32, 1); }
+.roll .strip span { display: block; height: 1em; text-align: right; }
+.roll .strip span:first-child { color: var(--faint); font-weight: 200; }
+.of { font-size: 1.6rem; color: var(--muted); padding-bottom: .75rem; }
+.pairname { margin-top: .3rem; font-size: 1.0625rem; font-weight: 500; }
+.verdict { margin-top: .5rem; min-height: 1.5rem; font-size: 1.0625rem; font-weight: 500; color: var(--muted); }
+.verdict.review { color: var(--ink); font-weight: 700; }
+.pairs { margin-top: 1rem; border-top: 1px solid var(--line-strong); }
+.pair { width: 100%; display: grid; grid-template-columns: 1fr 2rem; align-items: baseline; gap: 1rem; padding: .62rem 0; border-bottom: 1px solid var(--line-strong); text-align: left; color: var(--muted); font-size: .9375rem; transition: color .2s; }
+.pair:hover, .pair[aria-pressed="true"] { color: var(--ink); }
+.pair .c { font-size: 1.2rem; font-weight: 600; text-align: right; }
+.pair .c.review { color: var(--ink); font-weight: 800; }
+.rail { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: repeat(5, 1fr); column-gap: 1.25rem; }
+.step { padding-top: .7rem; position: relative; }
+.step .bar { position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--line-strong); overflow: hidden; }
+.step .bar i { position: absolute; inset: 0; transform-origin: left; transform: scaleX(0); background: var(--ink); transition: transform .45s cubic-bezier(.2, .8, .2, 1); }
+.step.done .bar i { transform: scaleX(1); }
+.step.running .bar i { width: 35%; transform: none; animation: travel 1.1s cubic-bezier(.45, 0, .55, 1) infinite; }
+.step.failed .bar i { transform: scaleX(1); }
+@keyframes travel { from { left: -35%; } to { left: 100%; } }
+.step .top { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; font-size: .875rem; color: var(--muted); }
+.step .label { font-size: .9375rem; line-height: 1.3; color: var(--faint); transition: color .3s; }
+.step.running .label, .step.done .label { color: var(--ink); }
+.step.failed .label { color: var(--ink); text-decoration: line-through; }
+.step .secs { font-family: var(--mono); white-space: nowrap; }
+.proof { grid-column: 1 / -1; grid-row: 3; display: flex; flex-wrap: wrap; column-gap: 2.25rem; row-gap: .4rem; margin-top: .9rem; padding-top: .75rem; border-top: 1px solid var(--line); font-size: .875rem; }
+.proof div { display: flex; gap: .6rem; align-items: baseline; }
+.proof dt { color: var(--muted); }
+.proof dd { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.badge { font-family: var(--sans); font-weight: 600; }
+
+/* chips that sit over the panel's edge */
+.chip { position: absolute; z-index: 3; background: #fff; border: 1px solid var(--line-strong); border-radius: 14px; padding: .9rem 1.1rem; box-shadow: 0 20px 50px -24px rgba(10, 10, 10, .35); min-width: 14rem; }
+.chip dt { font-family: var(--mono); font-size: .875rem; color: var(--muted); }
+.chip dd { margin-top: .25rem; font-size: 1.75rem; font-weight: 400; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.chip .split { margin-top: .6rem; display: flex; height: 4px; gap: 2px; }
+.chip .split i { background: var(--ink); border-radius: 1px; opacity: .25; }
+.chip .split i.big { opacity: 1; }
+.chip .note { margin-top: .4rem; font-size: .875rem; color: var(--muted); }
+.chip .note.ok { color: var(--ink); }
+.chip.time { top: -2.4rem; left: 50%; transform: translateX(-50%); }
+.chip.err { bottom: -5.6rem; right: 3.5rem; }
+
+/* why each side */
+.sides { margin-top: 4rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3rem; }
+.sides div { border-top: 1px solid var(--line-strong); padding-top: 1.4rem; }
+.sides h3 { font-weight: 400; font-size: 1.5rem; letter-spacing: -.015em; }
+.sides .k { margin-top: 1.4rem; font-family: var(--mono); font-size: .875rem; color: var(--muted); }
+.sides p { margin-top: .4rem; line-height: 1.55; font-size: 1rem; }
+.sides p.give { color: var(--muted); }
+
+/* questions */
+.faq { max-width: 52rem; margin: 3.5rem auto 0; }
+details { border: 1px solid var(--line-strong); border-radius: 10px; background: #fff; margin-bottom: .75rem; transition: border-color .25s; }
+details[open] { border-color: var(--ink); }
+summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 1rem; padding: 1.15rem 1.3rem; font-size: 1.0625rem; }
+summary::-webkit-details-marker { display: none; }
+summary .pm { position: relative; width: 14px; height: 14px; flex: none; align-self: center; }
+summary .pm::before, summary .pm::after { content: ''; position: absolute; left: 0; top: 6.5px; width: 14px; height: 1px; background: var(--ink); transition: transform .3s cubic-bezier(.3, 1.4, .4, 1); }
+summary .pm::after { transform: rotate(90deg); }
+details[open] summary .pm::after { transform: rotate(0deg); }
+details p { padding: 0 1.3rem 1.25rem; color: var(--muted); line-height: 1.6; max-width: 44rem; }
+
+/* close */
+.close { text-align: center; padding-bottom: 6rem; overflow: hidden; }
+.close .lede { margin: 1.25rem auto 2.25rem; text-align: center; }
+.close .cta { display: inline-block; }
+footer { position: relative; padding: 0 2rem; overflow: hidden; }
+.foot { display: flex; justify-content: space-between; gap: 2rem; padding: 1.5rem 0; border-top: 1px solid var(--line-strong); font-family: var(--mono); font-size: .875rem; color: var(--muted); }
+.foot .links { gap: 1.5rem; }
+.giant { font-weight: 500; font-size: 25.5vw; line-height: .78; letter-spacing: .015em; text-align: center; margin: 1.5rem -2rem 0; height: 15.5vw; overflow: hidden;
+  background: linear-gradient(180deg, #0a0a0a 25%, rgba(10, 10, 10, .12) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; user-select: none; }
+
+.rm .moon, .rm .hero h1 { animation: none; }
+.rm .ticker .strip, .rm .roll .strip, .rm .run, .rm .step .bar i { transition: none; }
+.rm .step.running .bar i { animation: none; left: 0; width: 100%; opacity: .6; }
+
+@media (max-height: 820px) and (min-width: 901px) {
+  .panel { height: clamp(600px, calc(100vh - 6.5rem), 720px); scroll-margin-top: 5rem; }
+  .actions { margin-top: 1.1rem; }
+  .roll { font-size: 6.5rem; }
+  .pair { padding: .5rem 0; }
+  .proof { margin-top: .6rem; padding-top: .55rem; }
+  .modes { margin-top: .9rem; }
+}
+@media (max-width: 900px) {
+  nav.top { grid-template-columns: auto 1fr; padding: 0 1.25rem; }
+  nav.top .links { display: none; }
+  .wordmark { justify-self: start; }
+  section { padding: 6rem 1.25rem; }
+  .gap-head, .sides, .steps4 { grid-template-columns: 1fr; gap: 2rem; }
+  .ticker { right: 1.25rem; left: 1.25rem; justify-content: flex-end; gap: .75rem; }
+  .ticker .window { font-size: .6875rem; }
+  .credit { display: none; }
+  .events { font-size: .875rem; }
+  .show-head { flex-direction: column; align-items: start; }
+  .panel { height: auto; }
+  .screen { position: relative; overflow: visible; background: none; border: 0; box-shadow: none; }
+  #stage { position: relative; height: 24rem; border-radius: 20px; border: 1px solid var(--line-strong); background: #fff; }
+  .p-ui { position: relative; display: block; padding: 1.5rem 0 0; text-shadow: none; }
+  .p-ui::after { display: none; }
+  .answer, .rail, .proof { margin-top: 1.5rem; }
+  .rail { grid-template-columns: 1fr; row-gap: 1rem; }
+  .chip { position: relative; inset: auto; margin-top: 1rem; display: inline-block; }
+}
+</style>
+</head>
+<body>
+
+<nav class="top" id="nav">
+  <div class="links">
+    <a href="#how">How it works</a>
+    <a href="#panel">Live check</a>
+    <a href="#sides">Why say yes</a>
+    <a href="#questions">Questions</a>
+  </div>
+  <a class="wordmark" href="#top" aria-label="Umbra">
+    <svg width="28" height="18" viewBox="0 0 28 18" aria-hidden="true">
+      <defs><clipPath id="umbra-a"><circle cx="9.5" cy="9" r="7.6"/></clipPath></defs>
+      <circle cx="9.5" cy="9" r="7.6" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      <circle cx="18.5" cy="9" r="7.6" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      <circle cx="18.5" cy="9" r="7.6" fill="currentColor" clip-path="url(#umbra-a)"/>
+    </svg>
+    UMBRA
+  </a>
+  <a class="cta" href="#panel">Run the check</a>
+</nav>
+
+<header class="hero" id="top">
+  <div class="moon" aria-hidden="true"></div>
+  <h1>Count the positions two managers share without seeing one of them</h1>
+  <p class="credit">An encrypted check for pension committees, built on Niobium's Fog for the FHE hackathon, December 10, 2026.</p>
+  <div class="ticker" aria-label="Measured on the Fog">
+    <div class="window"><div class="strip" id="facts">
+      <p>Median of five Fog runs, 6.4 seconds</p>
+      <p>25 Fog runs, every one returned 6, 4 and 5</p>
+      <p>13.5 MiB sent to the Fog, 4.5 MiB back</p>
+      <p>Largest error 0.0005 against the plaintext answer</p>
+      <p>No evaluation key on the evaluator</p>
+      <p>Median of five Fog runs, 6.4 seconds</p>
+    </div></div>
+    <span class="rule" aria-hidden="true"></span>
+  </div>
+</header>
+
+<section>
+  <div class="stem" aria-hidden="true"></div>
+  <p class="statement">A pension learns one number for each pair of managers it asks about. <span class="dim">Never a stock name, never a position size.</span></p>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="gap-head">
+      <h2>Crowding stays private for 47 days after the quarter ends</h2>
+      <p class="lede">On September 30, Altimeter and Tiger Global shared 6 of their ten largest positions. Nobody outside could see that until the filings went public on November 16, eleven days after crowded trades sold off.</p>
+    </div>
+    <div class="days" aria-hidden="true">
+      <div class="ticks" id="ticks"></div>
+      <div class="events">
+        <div class="e1"><p class="d">September 30, 2026</p>Positions as of quarter end</div>
+        <div class="e2"><p class="d">November 5, 2026</p>Crowded trades sell off</div>
+        <div class="e3"><p class="d">November 16, 2026</p>Filings become public</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="how-head">
+      <div class="stem" aria-hidden="true"></div>
+      <h2>The lists meet only as encrypted files</h2>
+      <p class="lede">Each manager encrypts on its own machine with the pension's public key. The evaluator compares the files on the Fog and never holds a key that opens them.</p>
+    </div>
+    <svg class="flow" id="flow" viewBox="0 0 1200 470" role="img" aria-label="Three managers send encrypted files to the evaluator on the Fog, which returns three encrypted counts to the pension. The pension sends its public key to the managers.">
+      <path class="wire key" id="w-key" d="M1030 175 C 1030 40, 560 30, 150 30 C 120 30, 110 55, 110 75"/>
+      <text class="m" x="590" y="22" text-anchor="middle">public key, from the pension to each manager</text>
+      <path class="wire" id="w-a" d="M220 113 C 340 113, 360 235, 470 235"/>
+      <path class="wire" id="w-b" d="M220 235 C 340 235, 360 235, 470 235"/>
+      <path class="wire" id="w-c" d="M220 357 C 340 357, 360 235, 470 235"/>
+      <path class="wire" id="w-out" d="M730 235 C 820 235, 840 235, 940 235"/>
+      <g class="node"><rect x="20" y="85" width="200" height="56" rx="10"/><text x="40" y="112">Altimeter</text><text class="m" x="40" y="130">candidate</text></g>
+      <g class="node"><rect x="20" y="207" width="200" height="56" rx="10"/><text x="40" y="234">Tiger Global</text><text class="m" x="40" y="252">current manager</text></g>
+      <g class="node"><rect x="20" y="329" width="200" height="56" rx="10"/><text x="40" y="356">Coatue</text><text class="m" x="40" y="374">current manager</text></g>
+      <g class="node core"><rect x="470" y="180" width="260" height="110" rx="14"/><text x="600" y="226" text-anchor="middle">Evaluator on the Fog</text><text class="m" x="600" y="250" text-anchor="middle">multiply, add zero-sum noise</text><text class="m" x="600" y="270" text-anchor="middle">holds the public key only</text></g>
+      <g class="node"><rect x="940" y="180" width="240" height="110" rx="14"/><text x="960" y="218">Pension</text><text class="m" x="960" y="242">holds the only secret key</text><text class="m" x="960" y="264">decrypts 6, 4 and 5</text></g>
+      <text class="m" x="345" y="420" text-anchor="middle">one encrypted file each, 2.0 MiB</text>
+      <text class="m" x="835" y="420" text-anchor="middle">three encrypted counts</text>
+      <g id="packets"></g>
+    </svg>
+    <div class="steps4">
+      <div><h3>Keys</h3><p>The pension makes one key pair, keeps the secret key and gives out the public key. It makes no other key.</p></div>
+      <div><h3>Encrypt</h3><p>Each manager writes a 1 in the slots of its ten largest positions and a 0 in the other 32,758, then encrypts the file.</p></div>
+      <div><h3>Compare</h3><p>The evaluator multiplies two files slot by slot, then adds noise that sums to zero. A slot holds 1 only where both managers hold the stock.</p></div>
+      <div><h3>Decrypt</h3><p>The pension decrypts and adds up the slots. The noise cancels and the count remains. One slot on its own shows only noise.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="showcase" id="check">
+  <div class="grid-bg" aria-hidden="true"></div>
+  <div class="wrap show-head">
+    <h2>Run the check</h2>
+    <p class="lede">The field below is one encrypted file's 32,768 slots, as the evaluator sees them. Drag it to look around. On the build Mac this panel runs the Umbra API; anywhere else it plays the saved Fog run.</p>
+  </div>
+  <div class="panel" id="panel">
+    <div class="screen" id="screen">
+      <canvas id="stage" aria-hidden="true"></canvas>
+      <div class="p-ui">
+        <div class="ask">
+          <h3>Does Altimeter crowd a manager we already pay?</h3>
+          <div class="actions">
+            <button class="run" id="run">Run encrypted check</button>
+            <button class="ghost" id="replay">Replay saved run</button>
+          </div>
+          <div class="modes" id="modes" role="radiogroup" aria-label="Where the encrypted check runs">
+            <button role="radio" data-mode="fog">Fog</button>
+            <button role="radio" data-mode="sim">Simulator</button>
+          </div>
+        </div>
+        <div class="answer" aria-live="polite">
+          <div class="count" id="count">
+            <div class="roll num" aria-hidden="true"><div class="strip" id="strip"></div></div>
+            <span class="of">of 10</span>
+          </div>
+          <div class="pairname" id="pairname"></div>
+          <p class="verdict" id="verdict"></p>
+          <div class="pairs" id="pairs"></div>
+        </div>
+        <div class="rail" id="rail"></div>
+        <dl class="proof" id="proof"></dl>
+      </div>
+    </div>
+    <dl class="chip time"><dt>Wall time for the whole run</dt><dd id="chip-time">—</dd><div class="split" id="chip-split"></div></dl>
+    <dl class="chip err"><dt>Largest error, all pairs</dt><dd id="chip-err">—</dd><p class="note" id="chip-note">Waiting for a run</p></dl>
+  </div>
+</section>
+
+<section id="sides">
+  <div class="wrap">
+    <h2>What each side gets, and what it gives up</h2>
+    <div class="sides">
+      <div>
+        <h3>Pension</h3>
+        <p class="k">Gets</p>
+        <p>It sees crowding before the funding vote, not after the filings go public, and stops paying two sets of fees for the same stocks. Six or more shared positions means a diversification review.</p>
+        <p class="k">Gives up</p>
+        <p class="give">It gives up nothing, because it never needed the positions, only the count.</p>
+      </div>
+      <div>
+        <h3>Manager seeking the money</h3>
+        <p class="k">Gets</p>
+        <p>It stays on the shortlist without handing over its book. A low count becomes a sales point it can prove: it adds something the pension does not already own.</p>
+        <p class="k">Gives up</p>
+        <p class="give">One number per pair it approved. No stock names, no sizes.</p>
+      </div>
+      <div>
+        <h3>Manager already paid</h3>
+        <p class="k">Gets</p>
+        <p>Its client asked, and saying yes costs one number. A manager that refuses looks like the redundant one.</p>
+        <p class="k">Gives up</p>
+        <p class="give">The same single number.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="questions">
+  <div class="wrap">
+    <div class="stem" aria-hidden="true"></div>
+    <h2 style="text-align:center">Questions about what stays private</h2>
+    <div class="faq">
+      <details><summary>What does the evaluator see?<span class="pm"></span></summary><p>Only encrypted files and the pension's public key. It holds no secret key and no evaluation key, and the server refuses to start if a secret key is in its folder.</p></details>
+      <details><summary>What does the pension learn?<span class="pm"></span></summary><p>One count for each pair both managers approved. It does not learn which stocks are shared, and each manager learns nothing about the others.</p></details>
+      <details><summary>Why does one slot give nothing away?<span class="pm"></span></summary><p>The evaluator adds Gaussian noise that sums to zero across all 32,768 slots, about 16,000 times larger than the 0 or 1 it hides. The largest single slot seen in any run was about 84,000. The noise cancels only in the total. That is an argument from the noise size, not a written proof.</p></details>
+      <details><summary>Could someone probe with a made-up list?<span class="pm"></span></summary><p>A count of 10 against a known list gives that list away. So the evaluator accepts only signed-in managers, one snapshot per quarter, and only pairs both managers approved. In the demo that rule is a label on screen, not built.</p></details>
+      <details><summary>How hard is it to tell two candidate lists apart?<span class="pm"></span></summary><p>At this noise size we calculate roughly a 1 in 10,000 chance from one result. That figure is calculated, not measured. A larger ciphertext would push it far lower.</p></details>
+      <details><summary>Why doesn't the Fog add up the slots itself?<span class="pm"></span></summary><p>Summing 32,768 slots under encryption needs 15 rotations and 15 extra keys of about 6 MiB each. Zero-sum noise gives the pension the same single number with one multiplication and one addition per pair, and no evaluation keys at all.</p></details>
+      <details><summary>What does it assume?<span class="pm"></span></summary><p>The evaluator and the pension do not work together, everyone follows the protocol, and each manager reports its true top ten. A deployment would have the manager's administrator or custodian sign the list.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="close">
+  <h2>One number per pair, before the funding vote</h2>
+  <p class="lede">Each manager's top ten stays on its own machine. The committee still gets its answer.</p>
+  <a class="cta" href="#panel">Run the check</a>
+</section>
+
+<footer>
+  <div class="foot">
+    <div class="links"><a href="#how">How it works</a><a href="#panel">Live check</a><a href="#questions">Questions</a></div>
+    <span>Niobium FHE hackathon, December 10, 2026</span>
+  </div>
+  <div class="giant" aria-hidden="true">UMBRA</div>
+</footer>
+
+<script type="module">
+// The saved Fog run (data/saved_fog_run.json): the run shape only, no positions. Played when the API is down.
+const SAVED_RUN = {"run_id":"20261210-132720","mode":"fog","state":"done","error":null,"job_id":"b3ff732c-e3fa-4ab4-a315-8464c007bbce","steps":[{"id":"keygen","who":"pension","label":"Pension makes its keys","state":"done","seconds":0.125},{"id":"encrypt","who":"managers","label":"Each manager encrypts its top ten","state":"done","seconds":0.223},{"id":"send","who":"evaluator","label":"Encrypted lists go to the evaluator","state":"done","seconds":0.014},{"id":"compute","who":"fog","label":"Fog compares the lists while they stay encrypted","state":"done","seconds":8.037,"parts":[{"short":"Fog worker","label":"Asking for a Fog worker and getting one","seconds":1.115},{"short":"Record job","label":"Recording the job on this computer","seconds":0.188},{"short":"Upload","label":"Packing and uploading the encrypted files","seconds":2.21},{"short":"Fog + results","label":"Fog computes and sends the results back","seconds":4.524}]},{"id":"decrypt","who":"pension","label":"Pension decrypts three counts","state":"done","seconds":0.094}],"managers":[{"id":"altimeter","ciphertext_bytes":2098221,"fingerprint":"0287ed44"},{"id":"tiger","ciphertext_bytes":2098221,"fingerprint":"1cdd4dfa"},{"id":"coatue","ciphertext_bytes":2098221,"fingerprint":"570e22d5"}],"up_bytes":14169794,"down_bytes":4722216,"total_seconds":8.53,"review_at":6,"pairs":[{"a":"altimeter","b":"tiger","decrypted":6.000052,"count":6,"twin":6,"abs_error":5.2e-05,"match":true,"largest_slot":71589.89},{"a":"altimeter","b":"coatue","decrypted":4.000254,"count":4,"twin":4,"abs_error":0.00025,"match":true,"largest_slot":72942.22},{"a":"coatue","b":"tiger","decrypted":5.000143,"count":5,"twin":5,"abs_error":0.00014,"match":true,"largest_slot":61029.77}],"max_abs_error":0.00025};
+const API = 'http://localhost:8787/api/run';
+const FORCE_SAVED = new URLSearchParams(location.search).has('saved');
+// Names and roles only. Positions never enter this page.
+const MANAGERS = {
+  altimeter: { short: 'Altimeter', role: 'candidate' },
+  tiger: { short: 'Tiger Global', role: 'current' },
+  coatue: { short: 'Coatue', role: 'current' },
+};
+const STEP_IDS = ['keygen', 'encrypt', 'send', 'compute', 'decrypt'];
+// Short steps still get time on screen; the rail always prints the measured seconds.
+const MIN_PHASE = { keygen: 1.1, encrypt: 1.7, send: 1.0, compute: 1.8, decrypt: 1.6 };
+const DONE = 5, FAILED = 6;
+
+const $ = (id) => document.getElementById(id);
+const name = (id) => MANAGERS[id]?.short ?? id;
+const role = (id) => MANAGERS[id]?.role;
+const fmtSec = (s) => (s == null ? '—' : `${s < 10 ? s.toFixed(2) : s.toFixed(1)} s`);
+const fmtErr = (e) => (e == null ? '—' : Number(e).toPrecision(2));
+const MODE_LABEL = { fog: 'Fog', sim: 'Simulator', replay: 'Replay' };
+
+const rmq = matchMedia('(prefers-reduced-motion: reduce)');
+let reduced = rmq.matches;
+const applyMotion = () => {
+  document.documentElement.classList.toggle('rm', reduced);
+  const flow = $('flow');
+  if (reduced) flow.pauseAnimations(); else flow.unpauseAnimations();
+};
+rmq.addEventListener('change', (e) => { reduced = e.matches; applyMotion(); });
+
+// ---- page: nav, the eclipse, the fact ticker, the 47 days, the packets ---------------------------
+
+const hero = document.querySelector('.hero'), nav = $('nav');
+let ticking = false;
+addEventListener('scroll', () => {
+  if (ticking) return;
+  ticking = true;
+  requestAnimationFrame(() => {
+    ticking = false;
+    const p = Math.min(1, Math.max(0, scrollY / innerHeight));
+    hero.style.setProperty('--p', p.toFixed(4)); // the dark body rises over the light as the hero leaves
+    nav.classList.toggle('solid', scrollY > 60);
+  });
+}, { passive: true });
+
+let fact = 0;
+setInterval(() => {
+  if (reduced) return;
+  const strip = $('facts'), n = strip.children.length - 1;
+  fact += 1;
+  strip.style.transition = '';
+  strip.style.transform = `translateY(${-fact * 1.5}rem)`;
+  if (fact === n) setTimeout(() => { strip.style.transition = 'none'; strip.style.transform = 'translateY(0)'; fact = 0; }, 900);
+}, 3200);
+
+// one tick per day from September 30 to November 16
+$('ticks').innerHTML = Array.from({ length: 48 }, (_, d) =>
+  `<i class="${d === 0 || d === 47 ? 'mark' : d === 36 ? 'sell' : 'hidden'}"></i>`).join('');
+
+// encrypted files travel to the evaluator, three counts travel to the pension
+const packets = [['w-a', 0], ['w-b', 0.5], ['w-c', 1.0], ['w-a', 1.6], ['w-b', 2.1], ['w-c', 2.6]]
+  .map(([w, b]) => `<circle r="4" fill="#0a0a0a"><animateMotion dur="3.2s" begin="${b}s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines=".45 0 .25 1"><mpath href="#${w}"/></animateMotion></circle>`)
+  .concat([0.4, 1.4, 2.4].map((b) => `<circle r="5" fill="#0a0a0a"><animateMotion dur="3s" begin="${b}s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines=".45 0 .25 1"><mpath href="#w-out"/></animateMotion></circle>`))
+  .concat([0, 2].map((b) => `<circle r="3" fill="#0a0a0a"><animateMotion dur="4s" begin="${b}s" repeatCount="indefinite"><mpath href="#w-key"/></animateMotion></circle>`));
+$('packets').innerHTML = packets.join('');
+applyMotion();
+
+// ---- where the run comes from ---------------------------------------------------------------------
+
+const BLANK = {
+  mode: null, state: 'idle', job_id: null, managers: [], up_bytes: null, down_bytes: null,
+  total_seconds: null, pairs: [], review_at: 6,
+  steps: SAVED_RUN.steps.map((s) => ({ ...s, state: 'waiting', seconds: null, parts: undefined })),
+};
+let apiRun = null, apiSeen = false, online = false, misses = 0, local = null, mode = 'fog', asked = false;
+
+// The saved run as it looks `ms` after Replay was pressed. Each step plays for at most 3 seconds.
+function localFrame(ms) {
+  const T = SAVED_RUN;
+  let before = 0, all = true;
+  const done = new Set();
+  const steps = T.steps.map((s) => {
+    const start = before;
+    before += Math.min(3000, Math.max(350, (s.seconds ?? 1) * 1000));
+    if (ms < start) { all = false; return { ...s, state: 'waiting', seconds: null }; }
+    if (ms < before) { all = false; return { ...s, state: 'running', seconds: null }; }
+    done.add(s.id);
+    return s;
+  });
+  return {
+    ...T, run_id: `local-${local.t0}`, mode: 'replay', replay_of: T.run_id, state: all ? 'done' : 'running', steps,
+    job_id: done.has('send') ? T.job_id : null, up_bytes: done.has('send') ? T.up_bytes : null,
+    down_bytes: all ? T.down_bytes : null, total_seconds: all ? T.total_seconds : null, pairs: all ? T.pairs : [],
+  };
+}
+
+async function poll() {
+  let next = 2000;
+  try {
+    const res = await fetch(API, { cache: 'no-store', signal: AbortSignal.timeout(1500) });
+    const body = await res.json();
+    if (!Array.isArray(body?.steps)) throw new Error('not a run');
+    apiRun = body; apiSeen = true; online = true; misses = 0; next = 500;
+    if (local && localFrame(performance.now() - local.t0).state !== 'running') local = null;
+  } catch {
+    misses += 1;
+    if (misses >= 2) online = false;
+    if (misses < 3) next = 500;
+  }
+  asked = misses === 0 || misses >= 2;
+  setTimeout(poll, next);
+}
+
+async function start(m) {
+  if (online) {
+    try {
+      const res = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ mode: m }), signal: AbortSignal.timeout(4000) });
+      const body = await res.json(); // 409 also returns the run in progress
+      if (Array.isArray(body?.steps)) { apiRun = body; local = null; }
+    } catch { /* the next poll shows the state */ }
+    return;
+  }
+  local = { t0: performance.now() };
+}
+
+const currentRun = (now) => (local ? localFrame(now - local.t0) : apiRun ?? BLANK);
+
+// ---- the director: which step the stage is showing ------------------------------------------------
+// It follows the run, never ahead of it, and holds each step long enough to be seen.
+
+let vIndex = -1, phaseStart = 0, doneAt = 0, lastKey;
+function targetIndex(run) {
+  if (run.state === 'idle') return -1;
+  if (run.state === 'done') return DONE;
+  if (run.state === 'failed') return FAILED;
+  const i = run.steps.findIndex((s) => s.state !== 'done');
+  return i < 0 ? 4 : i;
+}
+function direct(run, now) {
+  const t = targetIndex(run);
+  const key = run.run_id ?? null;
+  if (key !== lastKey) {
+    lastKey = key;
+    // a run that finished before this page saw it is shown finished; a new run plays from the start
+    vIndex = t >= DONE || t === -1 ? t : -1;
+    phaseStart = now;
+    if (vIndex === DONE) doneAt = now - 10000;
+    return;
+  }
+  if (t === FAILED || t < vIndex) { vIndex = t; phaseStart = now; return; }
+  if (vIndex < t) {
+    const min = vIndex < 0 || reduced ? 0 : MIN_PHASE[STEP_IDS[vIndex]];
+    if ((now - phaseStart) / 1000 >= min) {
+      vIndex += 1; phaseStart = now;
+      if (vIndex === DONE) doneAt = now;
+    }
+  }
+}
+
+// ---- the panel ------------------------------------------------------------------------------------
+
+let selected = 0, lastSig = '';
+const strip = $('strip');
+strip.innerHTML = ['–', ...Array.from({ length: 11 }, (_, i) => i)].map((v) => `<span>${v}</span>`).join('');
+
+function verdict(p, rule) {
+  const cand = role(p.a) === 'candidate' ? p.a : role(p.b) === 'candidate' ? p.b : null;
+  if (!cand) return { tone: '', head: 'Both managers are already paid.' };
+  if (p.count >= rule) return { tone: 'review', head: `Review the allocation. The line is ${rule}.` };
+  return { tone: '', head: `Below the review line of ${rule}.` };
+}
+
+function stepState(run, i) {
+  if (vIndex === FAILED) return run.steps[i]?.state ?? 'waiting';
+  if (vIndex === DONE || i < vIndex) return 'done';
+  return i === vIndex ? 'running' : 'waiting';
+}
+
+function render(run) {
+  const running = vIndex >= 0 && vIndex < DONE;
+  const showResult = vIndex === DONE && run.pairs.length > 0;
+  const pair = showResult ? run.pairs[Math.min(selected, run.pairs.length - 1)] : null;
+  const rule = run.review_at ?? 6;
+
+  $('modes').hidden = !online;
+  for (const b of $('modes').children) {
+    b.setAttribute('aria-checked', String(b.dataset.mode === mode));
+    b.disabled = running;
+  }
+
+  const runBtn = $('run');
+  runBtn.disabled = running;
+  runBtn.textContent = running ? 'Checking under encryption' : online || !asked ? 'Run encrypted check' : 'Replay saved run';
+  $('replay').hidden = !online;
+
+  strip.style.transform = `translateY(${-(pair ? Math.min(pair.count, 10) + 1 : 0)}em)`;
+  $('count').className = 'count' + (pair && pair.count >= rule ? ' review' : '');
+  $('count').setAttribute('aria-label', pair ? `${pair.count} of 10` : 'No count yet');
+  const shown = run.pairs[selected] ?? SAVED_RUN.pairs[selected];
+  $('pairname').textContent = `${name(shown.a)} and ${name(shown.b)}`;
+  const vd = pair ? verdict(pair, rule) : null;
+  const vEl = $('verdict');
+  vEl.className = 'verdict' + (vd?.tone ? ' ' + vd.tone : '');
+  vEl.textContent = vd ? vd.head : '';
+  const rows = run.pairs.length ? run.pairs : SAVED_RUN.pairs;
+  $('pairs').innerHTML = rows.map((p, i) => {
+    const has = showResult;
+    const rev = has && p.count >= rule && (role(p.a) === 'candidate' || role(p.b) === 'candidate');
+    return `<button class="pair" data-i="${i}" aria-pressed="${i === selected}">`
+      + `<span>${name(p.a)} and ${name(p.b)}</span>`
+      + `<span class="c num${rev ? ' review' : ''}">${has ? p.count : '–'}</span></button>`;
+  }).join('');
+
+  $('rail').innerHTML = run.steps.map((s, i) => {
+    const st = stepState(run, i);
+    const secs = st === 'done' && s.seconds != null ? fmtSec(s.seconds) : '';
+    return `<div class="step ${st}"><div class="bar"><i></i></div><div class="top"><p class="label">${s.label}</p><span class="secs">${secs}</span></div></div>`;
+  }).join('');
+
+  const m = run.mode;
+  const items = [
+    ['Mode', m ? `<span class="badge ${m}">${MODE_LABEL[m] ?? m}</span>` : '—'],
+    ['Job ID', run.job_id ?? (m === 'sim' ? 'none in Simulator mode' : '—')],
+  ];
+  $('proof').innerHTML = items.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+
+  // the two chips on the panel's edge
+  $('chip-time').textContent = showResult ? fmtSec(run.total_seconds) : '—';
+  const secs = run.steps.map((s) => s.seconds ?? 0), total = secs.reduce((a, b) => a + b, 0);
+  $('chip-split').innerHTML = showResult && total > 0
+    ? secs.map((s) => `<i class="${s / total > 0.5 ? 'big' : ''}" style="flex:${Math.max(0.015, s / total)}"></i>`).join('') : '';
+  const maxErr = run.pairs.length ? Math.max(...run.pairs.map((p) => p.abs_error)) : null;
+  const allMatch = run.pairs.length > 0 && run.pairs.every((p) => p.match);
+  $('chip-err').textContent = showResult ? fmtErr(maxErr) : '—';
+  const note = $('chip-note');
+  note.className = 'note' + (showResult && allMatch ? ' ok' : '');
+  note.textContent = !showResult ? (running ? 'Waiting for the pension to decrypt' : 'Waiting for a run')
+    : allMatch ? `Matches the plaintext answer for all ${run.pairs.length} pairs` : 'Does not match the plaintext answer';
+}
+
+$('run').addEventListener('click', () => start(online ? mode : 'replay'));
+$('replay').addEventListener('click', () => start('replay'));
+$('modes').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-mode]');
+  if (b && !b.disabled) { mode = b.dataset.mode; lastSig = ''; }
+});
+$('pairs').addEventListener('click', (e) => {
+  const b = e.target.closest('.pair');
+  if (b) { selected = Number(b.dataset.i); lastSig = ''; }
+});
+
+// ---- the stage: 32,768 slots, and the column the pension's count builds --------------------------
+
+function hash(text) {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function mulberry32(seed) {
+  let a = seed;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+// damping under 1 overshoots: used where a little exaggeration helps
+function spring(s, target, dt, w = 3, z = 1) {
+  if (reduced) { s.x = target; s.v = 0; return; }
+  s.v += (w * w * (target - s.x) - 2 * z * w * s.v) * dt;
+  s.x += s.v * dt;
+}
+
+const VERT = /* glsl */`
+attribute vec3 aSlot;
+attribute vec4 aRand;
+uniform float uTime, uIntro, uKey, uKeyOn, uEnc, uSend, uWork, uCollapse, uSeedA, uSeedB, uSeedMix;
+varying vec3 vN; varying vec3 vC; varying float vY; varying float vFog;
+const float TAU = 6.2831853;
+float gabs(vec4 r) { return sqrt(-2.0 * log(max(r.x, 1e-4))) * abs(cos(TAU * r.y)); }
+vec4 R(float seed, float fr) {
+  return fract(aRand + seed * vec4(0.7548777, 0.5698403, 0.3611, 0.9173) + fr * vec4(0.6180339, 0.4142136, 0.7320508, 0.2360680));
+}
+void main() {
+  vec2 uv = aSlot.xy / vec2(255.0, 127.0);
+  float listed = aSlot.z;
+  vec2 p = vec2(aSlot.x - 127.5, 63.5 - aSlot.y);
+  float dC = length(p) / 142.4;
+  float od = length(p - vec2(-127.5, 63.5)) / 284.9;
+  float intro = clamp((uIntro * 1.3 - od) / 0.3, 0.0, 1.0);
+  float h = (0.05 + 0.4 * listed) * intro;
+  float ring = uKeyOn * exp(-pow((dC - uKey * 1.1) * 12.0, 2.0));
+  float e = clamp((uEnc * 1.3 - od) / 0.3, 0.0, 1.0);
+  e = e * e * (3.0 - 2.0 * e);
+  float fr = floor(uTime * 1.1);
+  float ff = smoothstep(0.0, 1.0, fract(uTime * 1.1));
+  float base = mix(gabs(R(uSeedA, 0.0)), gabs(R(uSeedB, 0.0)), uSeedMix);
+  float churn = mix(gabs(R(uSeedB + 5.0, fr)), gabs(R(uSeedB + 5.0, fr + 1.0)), ff);
+  float n = mix(base, churn, uWork);
+  h = mix(h, 0.2 + n * (1.9 + 1.6 * uWork), e);
+  h += ring * 1.6;
+  float sendBand = (uSend > 0.0 && uSend < 1.0) ? exp(-pow((uv.y - (1.25 * uSend - 0.1)) * 9.0, 2.0)) * e : 0.0;
+  h += sendBand * 1.8;
+  float scan = uWork * exp(-pow((uv.x - (fract(uTime * 0.18) * 1.2 - 0.1)) * 16.0, 2.0));
+  h += scan * 2.2;
+  float c = clamp(uCollapse * 1.7 - (1.0 - dC) * 0.7, 0.0, 1.0);   // the far slots fold first, toward the column
+  c = c * c * (3.0 - 2.0 * c);
+  h = mix(h, 0.04, c);
+  vec3 pos = position;
+  float dist = -(modelViewMatrix * vec4(p.x, 0.0, p.y, 1.0)).z;
+  pos.xz *= mix(1.0, 1.25, smoothstep(110.0, 240.0, dist));   // far tiles close their gaps, so the grid cannot alias
+  pos.y *= max(h, 0.02);
+  pos.xz += p;
+  vec4 mv = modelViewMatrix * vec4(pos, 1.0);
+  gl_Position = projectionMatrix * mv;
+  vN = normal;
+  vY = position.y;
+  vec3 idleC = mix(vec3(0.93), vec3(0.82), listed);
+  float hn = clamp(n / 3.0, 0.0, 1.0);
+  vec3 encC = mix(vec3(0.8), vec3(0.06), hn);
+  vec3 col = mix(idleC, encC, e);
+  col = mix(col, vec3(0.04), clamp(ring, 0.0, 1.0));
+  col = mix(col, vec3(0.04), clamp(scan * 0.7 + sendBand * 0.5, 0.0, 1.0));
+  col = mix(col, idleC, c);
+  vC = col;
+  vFog = smoothstep(170.0, 430.0, -mv.z);
+}`;
+const FRAG = /* glsl */`
+uniform vec3 uBg; uniform vec3 uLight;
+varying vec3 vN; varying vec3 vC; varying float vY; varying float vFog;
+void main() {
+  float diff = max(dot(normalize(vN), uLight), 0.0);
+  float top = step(0.5, vN.y);
+  vec3 c = vC * (0.28 + 0.9 * diff + 0.18 * top);
+  c *= mix(0.5, 1.0, max(vY, top));
+  gl_FragColor = vec4(mix(c, uBg, vFog), 1.0);
+}`;
+
+// camera framings, one per phase: [azimuth, elevation, distance, target height]
+const SHOTS = {
+  [-1]: [-0.5, 0.4, 250, 16], 0: [-0.44, 0.46, 235, 18], 1: [-0.36, 0.4, 225, 20], 2: [-0.2, 0.44, 235, 30],
+  3: [0.04, 0.5, 250, 40], 4: [-0.26, 0.34, 150, 8], [DONE]: [-0.34, 0.28, 104, 12], [FAILED]: [-0.5, 0.4, 250, 16],
+};
+
+async function initStage() {
+  let THREE;
+  try {
+    THREE = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js');
+  } catch {
+    document.body.classList.add('no-stage'); // the panel still works without the 3D
+    return null;
+  }
+  const canvas = $('stage'), screen = $('screen');
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  } catch {
+    document.body.classList.add('no-stage');
+    return null;
+  }
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xffffff);
+  const camera = new THREE.PerspectiveCamera(30, 1, 1, 2000);
+
+  // one tile per slot, row by row from slot 0 at the front left
+  const COLS = 256, N = 32768, LISTED = 23719;
+  const geo = new THREE.BoxGeometry(0.8, 1, 0.8);
+  geo.translate(0, 0.5, 0);
+  const slot = new Float32Array(N * 3), rnd = new Float32Array(N * 4);
+  const rand = mulberry32(20261210);
+  for (let i = 0; i < N; i++) {
+    slot[i * 3] = i % COLS; slot[i * 3 + 1] = Math.floor(i / COLS); slot[i * 3 + 2] = i < LISTED ? 1 : 0;
+    for (let k = 0; k < 4; k++) rnd[i * 4 + k] = rand();
+  }
+  geo.setAttribute('aSlot', new THREE.InstancedBufferAttribute(slot, 3));
+  geo.setAttribute('aRand', new THREE.InstancedBufferAttribute(rnd, 4));
+  const U = {};
+  for (const k of ['uTime', 'uIntro', 'uKey', 'uKeyOn', 'uEnc', 'uSend', 'uWork', 'uCollapse', 'uSeedA', 'uSeedB', 'uSeedMix']) U[k] = { value: 0 };
+  U.uBg = { value: new THREE.Vector3(1, 1, 1) };
+  const lightDir = new THREE.Vector3(-0.55, 0.62, 0.56).normalize();
+  U.uLight = { value: lightDir };
+  const field = new THREE.InstancedMesh(geo, new THREE.ShaderMaterial({ uniforms: U, vertexShader: VERT, fragmentShader: FRAG }), N);
+  field.frustumCulled = false; // heights are set in the shader
+  scene.add(field);
+
+  // the count: ten plates, one per position in a top ten
+  const key = new THREE.DirectionalLight(0xffffff, 2.6);
+  key.position.copy(lightDir).multiplyScalar(100);
+  scene.add(key, new THREE.HemisphereLight(0xffffff, 0xbdbdbd, 1.2));
+  const pgeo = new THREE.BoxGeometry(7, 1.6, 7);
+  pgeo.translate(0, 0.8, 0);
+  const egeo = new THREE.EdgesGeometry(pgeo);
+  const GHOST = new THREE.Color(0xf2f2f2), FILL = new THREE.Color(0x8c8c8c), REVIEW = new THREE.Color(0x0a0a0a), tmp = new THREE.Color();
+  const plates = [];
+  for (let i = 0; i < 10; i++) {
+    const mat = new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: 0.42, metalness: 0.05, transparent: true, opacity: 0 });
+    const edge = new THREE.LineBasicMaterial({ color: 0x0a0a0a, transparent: true, opacity: 0 });
+    const g = new THREE.Group();
+    g.add(new THREE.Mesh(pgeo, mat), new THREE.LineSegments(egeo, edge));
+    g.position.y = 0.3 + i * 2.15;
+    scene.add(g);
+    plates.push({ g, mat, edge, show: { x: 0, v: 0 }, fill: { x: 0, v: 0 } });
+  }
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(11, 11), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0 }));
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.position.y = 0.5;
+  scene.add(shadow);
+
+  // camera: phase framing plus the visitor's own drag, flung with inertia and held by rubber bands
+  const cam = { th: { x: SHOTS[-1][0], v: 0 }, ph: { x: SHOTS[-1][1], v: 0 }, r: { x: SHOTS[-1][2], v: 0 }, ty: { x: SHOTS[-1][3], v: 0 } };
+  const off = { th: 0, ph: 0, vth: 0, vph: 0 };
+  const LIM = { th: [-1.0, 1.0], ph: [0.1, 1.3] };
+  const over = (v, [lo, hi]) => (v < lo ? v - lo : v > hi ? v - hi : 0);
+  const cl = (x, m) => Math.max(-m, Math.min(m, x));
+  let drag = null;
+  canvas.addEventListener('pointerdown', (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    drag = { x: e.clientX, y: e.clientY, t: performance.now() };
+    off.vth = off.vph = 0;
+    canvas.classList.add('dragging');
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const now = performance.now(), dt = Math.max(8, now - drag.t) / 1000;
+    const dth = -(e.clientX - drag.x) * 0.0045, dph = (e.clientY - drag.y) * 0.0035;
+    const rth = 1 / (1 + Math.abs(over(off.th, LIM.th)) * 6);
+    const rph = 1 / (1 + Math.abs(over(cam.ph.x + off.ph, LIM.ph)) * 6);
+    off.th += dth * rth; off.ph += dph * rph;
+    off.vth = cl((dth * rth) / dt, 2.5); off.vph = cl((dph * rph) / dt, 1.5);
+    drag = { x: e.clientX, y: e.clientY, t: now };
+  });
+  const release = () => { drag = null; canvas.classList.remove('dragging'); };
+  canvas.addEventListener('pointerup', release);
+  canvas.addEventListener('pointercancel', release);
+
+  let W = 1, H = 1;
+  const resize = () => {
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    renderer.setSize(W, H, false);
+    camera.aspect = W / H;
+    camera.updateProjectionMatrix();
+  };
+  new ResizeObserver(resize).observe(canvas);
+  resize();
+  // 32,768 tiles cost nothing while the panel is off screen
+  let visible = false, introAt = null;
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    if (visible && introAt === null) introAt = performance.now();
+  }).observe(screen);
+
+  const t0 = performance.now();
+  const S = { key: { x: 0, v: 0 }, work: { x: 0, v: 0 }, mix: { x: 1, v: 0 } };
+  let seed = 0, seedNext = 0, enc = 0;
+
+  return function update(run, now, dt) {
+    if (!visible) return;
+    const p = (now - phaseStart) / 1000;
+    const v = vIndex;
+    U.uTime.value = reduced ? 0 : (now - t0) / 1000;
+    U.uIntro.value = reduced ? 1 : Math.min(1, (now - introAt) / 1800);
+    U.uKey.value = v === 0 ? Math.min(1, p / MIN_PHASE.keygen) : 1;
+    spring(S.key, v === 0 ? 1 : 0, dt, 6);
+    U.uKeyOn.value = S.key.x;
+    enc = v === 1 ? Math.min(1, p / 1.4) : v >= 2 && v <= DONE ? 1 : v === FAILED ? enc : 0;
+    U.uEnc.value = reduced && v >= 1 && v <= DONE ? 1 : enc;
+    U.uSend.value = v === 2 && !reduced ? Math.min(1, p / MIN_PHASE.send) : 0;
+    spring(S.work, v === 3 ? 1 : 0, dt, v === 3 ? 2.5 : 1.5);
+    U.uWork.value = S.work.x;
+    U.uCollapse.value = v === 4 ? (reduced ? 1 : Math.min(1, p / 1.3)) : v === DONE ? 1 : 0;
+
+    // a different pair morphs the field to that pair's files
+    const pair = run.pairs[selected] ?? SAVED_RUN.pairs[selected];
+    const fpa = (run.managers ?? []).find((m) => m.id === pair.a)?.fingerprint ?? pair.a;
+    const fpb = (run.managers ?? []).find((m) => m.id === pair.b)?.fingerprint ?? pair.b;
+    const want = (hash(fpa + fpb) % 10007) / 97.0;
+    if (want !== seedNext) { seed = S.mix.x >= 0.999 ? seedNext : seed; seedNext = want; S.mix.x = 0; S.mix.v = 0; }
+    spring(S.mix, 1, dt, 3);
+    U.uSeedA.value = seed; U.uSeedB.value = seedNext; U.uSeedMix.value = Math.min(1, S.mix.x);
+
+    // plates wait empty from the start; the count fills them from the bottom
+    const count = vIndex === DONE ? (run.pairs[selected]?.count ?? 0) : 0;
+    const review = count >= (run.review_at ?? 6) && (role(pair.a) === 'candidate' || role(pair.b) === 'candidate');
+    const lit = review ? REVIEW : FILL;
+    const since = (now - doneAt) / 1000;
+    plates.forEach((pl, i) => {
+      spring(pl.show, v === FAILED ? 0 : 1, dt, 7, 0.8);
+      spring(pl.fill, i < count && since > 0.25 + i * 0.11 ? 1 : 0, dt, 11, 0.42);
+      const f = Math.max(0, Math.min(1, pl.fill.x));
+      const s = Math.max(0.001, pl.show.x);
+      const stretch = reduced ? 0 : Math.max(-0.25, Math.min(0.25, pl.fill.v * 0.03));
+      pl.g.scale.set(s * (1 - stretch * 0.5), s * (1 + stretch), s * (1 - stretch * 0.5));
+      pl.mat.color.copy(tmp.copy(GHOST).lerp(lit, f));
+      pl.mat.emissive.copy(lit).multiplyScalar(0.28 * f);
+      pl.mat.opacity = Math.min(1, s) * (0.5 + 0.5 * f);
+      pl.edge.opacity = Math.min(1, s) * (0.45 - 0.3 * f);
+    });
+    shadow.material.opacity = Math.min(1, plates[0].show.x) * 0.12;
+
+    const shot = SHOTS[v] ?? SHOTS[-1];
+    spring(cam.th, shot[0], dt, 1.6); spring(cam.ph, shot[1], dt, 1.6);
+    spring(cam.r, shot[2], dt, 1.4); spring(cam.ty, shot[3], dt, 1.4);
+    if (!drag) {
+      off.th += off.vth * dt; off.ph += off.vph * dt;
+      const k = Math.exp(-dt * 3.2);
+      off.vth *= k; off.vph *= k;
+      const back = 1 - Math.exp(-dt * 9);
+      off.th -= over(off.th, LIM.th) * back;
+      off.ph -= over(cam.ph.x + off.ph, LIM.ph) * back;
+    }
+    const th = cam.th.x + off.th, ph = Math.max(0.06, Math.min(1.45, cam.ph.x + off.ph)), r = cam.r.x;
+    camera.position.set(r * Math.cos(ph) * Math.sin(th), cam.ty.x + r * Math.sin(ph), r * Math.cos(ph) * Math.cos(th));
+    camera.lookAt(0, cam.ty.x, 0);
+
+    renderer.render(scene, camera);
+  };
+}
+
+// ---- one loop for the run, the panel and the stage ------------------------------------------------
+
+let update = null, last = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  const run = currentRun(now);
+  direct(run, now);
+  const sig = JSON.stringify([vIndex, run, online, apiSeen, asked, mode, selected]);
+  if (sig !== lastSig) { lastSig = sig; render(run); }
+  if (update) update(run, now, dt);
+}
+requestAnimationFrame(frame);
+// ?saved skips the API: rehearse with the saved Fog run without touching out/run.json
+if (!FORCE_SAVED) poll(); else asked = true;
+initStage().then((fn) => { update = fn; });
+</script>
+</body>
+</html>
