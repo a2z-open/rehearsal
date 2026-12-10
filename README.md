@@ -66,7 +66,7 @@ Umbra has run on the Fog 25 times. Every run returned 6, 4 and 5, matching the p
 | Largest error against the plaintext answer | 0.0005 (a match needs under 0.01) |
 | Fog job IDs of the five timed runs | `45b0f20f-177f-4a77-ae0c-8660a4e88cb4`, `583accde-9090-44d1-a409-202e054633ce`, `eca8df3c-c9c4-4768-a806-acd12311679d`, `e25cbe42-8a57-4fd9-a5c7-90c00ac3e43c`, `ccea1509-f874-4654-a323-a6237e1749d6` |
 
-Dropping the evaluation key and adding the noise at the last level cut the recorded job from 703 instructions to 193 and its time on the Fog from about 10 s to between 2 and 6 s. Wall time varies with the Fog's queue, so we quote the median.
+Dropping the evaluation key and adding the noise at the last level cut the recorded job from 703 instructions to 193 and the upload from 18.9 MB to 14.2 MB. Wall time varies with the Fog's queue, so we quote the median.
 
 ## Repository layout
 
