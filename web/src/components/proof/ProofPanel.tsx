@@ -47,6 +47,14 @@ function Block({ label, children, className }: { label: string; children: ReactN
 }
 
 function ModeAndJob({ run }: { run: Run }) {
+  // Before the first run there is no mode yet: the engine reports none, and the badge must not guess one.
+  if (run.state === 'idle') {
+    return (
+      <Block label="Where it ran">
+        <p className="text-[12.5px] leading-snug text-ink-muted">No run yet. Press Run encrypted check.</p>
+      </Block>
+    )
+  }
   return (
     <Block label="Where it ran">
       <div className="flex items-center gap-2">

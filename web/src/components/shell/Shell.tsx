@@ -97,7 +97,10 @@ export function TopBar({
   title, subtitle, screen, onScreen, source, online, run,
 }: { title: string; subtitle: string; screen: Screen; onScreen: (s: Screen) => void; source: RunSource; online: boolean; run: Run }) {
   // Always says, in words, what kind of run the numbers on screen come from.
-  const kind = run.mock || source === 'mock' ? 'Mock playback · not a real run' : MODE_LABEL[run.mode] ?? run.mode
+  const kind =
+    run.state === 'idle' ? 'No run yet'
+    : run.mock || source === 'mock' ? 'Mock playback · not a real run'
+    : MODE_LABEL[run.mode] ?? run.mode
   const live = source === 'api' && online
   return (
     <header className="flex h-[52px] shrink-0 items-center justify-between gap-4 border-b bg-paper px-6">
