@@ -1,10 +1,10 @@
-// The application frame: left rail ("View as"), top bar, status bar, and the placeholder block that the
+// The application frame: left rail ("View as"), top bar, and the placeholder block that the
 // other UI role replaces. Part of the scaffold, owned by the Pension UI role.
 import type { ReactNode } from 'react'
 
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import type { Manager, Run, RunSource } from '@/lib/run'
-import { formatBytes, formatSeconds, MODE_LABEL } from '@/lib/run'
+import { MODE_LABEL } from '@/lib/run'
 import { cn } from '@/lib/utils'
 
 export type ViewAs = 'pension' | string
@@ -27,8 +27,8 @@ export function Mark({ className }: { className?: string }) {
 }
 
 function RailItem({
-  active, onSelect, title, note, tag,
-}: { active: boolean; onSelect: () => void; title: string; note: string; tag?: string }) {
+  active, onSelect, title, tag,
+}: { active: boolean; onSelect: () => void; title: string; tag?: string }) {
   return (
     <button
       type="button"
@@ -36,22 +36,21 @@ function RailItem({
       aria-checked={active}
       onClick={onSelect}
       className={cn(
-        'group relative flex w-full items-start gap-3 rounded-lg px-3 py-2.5 text-left transition-colors',
+        'group relative flex h-9 w-full items-center gap-3 rounded-lg px-3 text-left transition-colors',
         active ? 'bg-on-night/[0.07]' : 'hover:bg-on-night/[0.04]',
       )}
     >
       <span
         className={cn(
-          'mt-[5px] size-2 shrink-0 rounded-full border transition-colors',
+          'size-2 shrink-0 rounded-full border transition-colors',
           active ? 'border-lime bg-lime' : 'border-on-night-muted/60 group-hover:border-on-night',
         )}
       />
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline justify-between gap-2">
           <span className={cn('truncate text-[14px] font-medium', active ? 'text-on-night' : 'text-on-night/80')}>{title}</span>
-          {tag && <span className="label-mono shrink-0 text-[9px] text-on-night-muted">{tag}</span>}
+          {tag && <span className="label-mono shrink-0 text-on-night-muted">{tag}</span>}
         </span>
-        <span className="mt-0.5 block text-[12px] leading-snug text-on-night-muted">{note}</span>
       </span>
     </button>
   )
@@ -66,7 +65,7 @@ export function Rail({
         <Mark className="text-on-night" />
         <div>
           <div className="display text-[21px] leading-none">Overlap Check</div>
-          <div className="label-mono mt-1.5 text-[9px] text-on-night-muted">Count, not positions</div>
+          <div className="label-mono mt-2 text-on-night-muted">Count, not positions</div>
         </div>
       </div>
 
@@ -77,7 +76,6 @@ export function Rail({
             active={viewAs === 'pension'}
             onSelect={() => onViewAs('pension')}
             title="Pension"
-            note="Investment committee. Holds the only key."
           />
           {managers.map((m) => (
             <RailItem
@@ -86,7 +84,6 @@ export function Rail({
               onSelect={() => onViewAs(m.id)}
               title={m.name}
               tag={m.role === 'candidate' ? 'Candidate' : 'Current'}
-              note={m.role === 'candidate' ? 'Seeking the allocation.' : 'A manager we already pay.'}
             />
           ))}
         </div>
@@ -112,18 +109,22 @@ export function Rail({
 }
 
 export function TopBar({
-  title, subtitle, screen, onScreen, source, online,
-}: { title: string; subtitle: string; screen: Screen; onScreen: (s: Screen) => void; source: RunSource; online: boolean }) {
+  title, subtitle, screen, onScreen, source, online, run,
+}: { title: string; subtitle: string; screen: Screen; onScreen: (s: Screen) => void; source: RunSource; online: boolean; run: Run }) {
+  // Always says, in words, what kind of run the numbers on screen come from.
+  const kind = run.mock || source === 'mock' ? 'Mock playback · not a real run' : MODE_LABEL[run.mode] ?? run.mode
+  const live = source === 'api' && online
   return (
     <header className="flex h-[52px] shrink-0 items-center justify-between gap-4 border-b bg-paper px-6">
       <div className="flex min-w-0 items-baseline gap-2.5">
-        <h1 className="truncate text-[14px] font-semibold tracking-tight">{title}</h1>
-        <span className="truncate text-[12.5px] text-ink-muted">{subtitle}</span>
+        <h1 className="truncate text-[14px] font-medium">{title}</h1>
+        <span className="truncate text-[13px] text-ink-muted">{subtitle}</span>
       </div>
       <div className="flex shrink-0 items-center gap-4">
-        <span className="label-mono flex items-center gap-1.5 text-ink-muted" title="Where the run on screen comes from">
-          <span className={cn('size-1.5 rounded-full', source === 'api' && online ? 'bg-ink' : 'border border-ink-muted')} />
-          {source === 'mock' ? 'Engine offline · mock file' : online ? 'Engine connected' : 'Engine not answering · last state shown'}
+        <span className="label-mono flex items-center gap-2 text-ink-muted" title="Where the run on screen comes from">
+          <span className={cn('size-1.5 rounded-full', live ? 'bg-ink' : 'border border-ink-muted')} />
+          {kind}
+          {source === 'api' && !online && ' · engine not answering'}
         </span>
         <ToggleGroup
           aria-label="Screen"
@@ -144,40 +145,6 @@ export function TopBar({
   )
 }
 
-function StatusItem({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <span className="flex items-baseline gap-1.5 whitespace-nowrap">
-      <span className="text-on-night-muted">{label}</span>
-      <span className="text-on-night">{children}</span>
-    </span>
-  )
-}
-
-/** The bottom line of the window. It always says, in words, what kind of run is on screen. */
-export function StatusBar({ run }: { run: Run }) {
-  const kind = run.mock ? 'Mock playback · not a real run' : MODE_LABEL[run.mode] ?? run.mode
-  return (
-    <footer className="dark mono-data col-span-full flex h-[30px] items-center gap-5 overflow-hidden bg-night px-4 text-[11px] text-on-night">
-      <span
-        className={cn(
-          'label-mono flex h-[18px] items-center rounded-[4px] px-1.5 text-[9.5px]',
-          run.mock ? 'border border-on-night/35 text-on-night' : run.mode === 'fog' ? 'bg-lime text-ink' : 'bg-on-night/15 text-on-night',
-        )}
-      >
-        {kind}
-      </span>
-      <StatusItem label="state">{run.state}</StatusItem>
-      <StatusItem label="job">{run.job_id ?? '—'}</StatusItem>
-      <StatusItem label="wall">{formatSeconds(run.total_seconds)}</StatusItem>
-      <StatusItem label="up">{formatBytes(run.up_bytes)}</StatusItem>
-      <StatusItem label="down">{formatBytes(run.down_bytes)}</StatusItem>
-      <span className="ml-auto flex items-center gap-5">
-        <StatusItem label="review at">{run.review_at} of 10</StatusItem>
-        <StatusItem label="snapshot">Sep 30, 2026</StatusItem>
-      </span>
-    </footer>
-  )
-}
 
 /** Shown where another role's component will go. Replace the component file, not this one. */
 export function Placeholder({ title, owner, children }: { title: string; owner: string; children?: ReactNode }) {

@@ -1,6 +1,5 @@
 // The run control: mode, the Run button, the five steps with state and time, and a one-line narration.
 import { Check, Play, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
@@ -9,38 +8,20 @@ import { formatSeconds, MODE_LABEL } from '@/lib/run'
 import { cn } from '@/lib/utils'
 
 const NARRATION: Record<StepId, string> = {
-  keygen: 'pension makes a key pair. the secret key stays on this machine.',
-  encrypt: 'each manager encrypts its top ten on its own machine.',
-  send: 'encrypted files go to the evaluator. never to the pension.',
-  compute: 'evaluator multiplies the encrypted files slot by slot. it cannot read them.',
-  decrypt: 'pension decrypts one number per pair.',
+  keygen: 'The pension makes a key pair. The secret key stays on this machine',
+  encrypt: 'Each manager encrypts its top ten on its own machine',
+  send: 'Encrypted files go to the evaluator, never to the pension',
+  compute: 'The evaluator multiplies the encrypted files slot by slot. It cannot read them',
+  decrypt: 'The pension decrypts one number per pair',
 }
 
 function narration(run: Run): string {
-  if (run.state === 'failed') return `stopped. ${run.error ?? 'the run failed.'}`
-  if (run.state === 'done') return `done. ${run.pairs.length} pairs decrypted. no stock name left any machine.`
+  if (run.state === 'failed') return `Stopped. ${run.error ?? 'The run failed'}`
+  if (run.state === 'done') return `Done. ${run.pairs.length} pairs decrypted. No stock name left any machine`
   const running = run.steps.find((s) => s.state === 'running')
   if (running) return NARRATION[running.id] ?? running.label
-  if (run.state === 'running') return 'starting.'
-  return 'ready. three encrypted files, three pairs, one number each.'
-}
-
-const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-/** Types a line out the way a terminal prints it. Mount it with key={text} so each new line starts over. */
-function Typed({ text }: { text: string }) {
-  const [shown, setShown] = useState(() => (reducedMotion() ? text.length : 0))
-  useEffect(() => {
-    if (reducedMotion()) return
-    const id = window.setInterval(() => {
-      setShown((n) => {
-        if (n >= text.length) window.clearInterval(id)
-        return Math.min(text.length, n + 2)
-      })
-    }, 16)
-    return () => window.clearInterval(id)
-  }, [text])
-  return <>{text.slice(0, shown)}</>
+  if (run.state === 'running') return 'Starting'
+  return 'Ready. Three encrypted files, three pairs, one number each'
 }
 
 /** What kind of run the numbers on screen come from. Always in words, next to the narration. */
@@ -90,7 +71,7 @@ export function Pipeline({
       <div className="flex flex-wrap items-center justify-between gap-4 px-6 pt-5">
         <div>
           <h3 className="display text-[26px]">Encrypted check</h3>
-          <p className="mt-1 text-[13px] text-ink-muted">Five steps. Nobody but the pension can open a result.</p>
+          <p className="mt-1 text-[13px] text-ink-muted">Five steps. Nobody but the pension can open a result</p>
         </div>
         <div className="flex items-center gap-3">
           <ToggleGroup
@@ -130,7 +111,7 @@ export function Pipeline({
                 <span className={cn('ml-2 h-px flex-1 transition-colors duration-500', step.state === 'done' ? 'bg-ink' : 'bg-ink/15')} />
               )}
             </div>
-            <div className="label-mono mt-3 text-ink-muted">{step.who}</div>
+            <div className="label-mono mt-3 text-ink-muted capitalize">{step.who}</div>
             <div className={cn('mt-1 text-[13px] leading-snug font-medium', step.state === 'waiting' && 'text-ink/55')}>{step.label}</div>
             <div className={cn('mono-data mt-1.5', step.state === 'running' ? 'text-ink' : 'text-ink-muted')}>
               {step.state === 'done' ? formatSeconds(step.seconds) : step.state === 'running' ? 'running' : step.state === 'failed' ? 'failed' : '—'}
@@ -139,13 +120,9 @@ export function Pipeline({
         ))}
       </ol>
 
-      <div className="dark mx-2 mb-2 flex items-center gap-2.5 rounded-xl bg-night px-4 py-3 font-mono text-[12.5px] text-on-night" aria-live="polite">
-        <span className="text-lime">›</span>
-        <span className="min-w-0 truncate">
-          <Typed key={line} text={line} />
-        </span>
-        <span className="-ml-1 inline-block h-[15px] w-[7px] shrink-0 animate-caret bg-on-night" aria-hidden="true" />
-        <span className="label-mono ml-auto shrink-0 pl-3 text-on-night-muted">{runKind(run)}</span>
+      <div className="flex items-center gap-4 border-t px-6 py-3 text-[13px]" aria-live="polite">
+        <span className="min-w-0 truncate text-ink">{line}</span>
+        <span className="label-mono ml-auto shrink-0 text-ink-muted">{runKind(run)}</span>
       </div>
     </section>
   )

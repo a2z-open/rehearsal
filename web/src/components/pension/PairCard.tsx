@@ -68,7 +68,7 @@ export function PairCard({
             aria-label="Not decrypted yet"
           />
         )}
-        <span className="display text-[30px] text-ink-muted italic">of 10</span>
+        <span className="display text-[30px] text-ink-muted">of 10</span>
       </div>
 
       {/* ten places, filled from the left: this shows how many, and deliberately not which */}
@@ -85,7 +85,7 @@ export function PairCard({
         ))}
       </div>
 
-      <div className="mt-5 text-[15px] leading-snug font-semibold tracking-tight">
+      <div className="mt-5 text-[15px] leading-snug font-medium">
         {nameA} <span className="font-normal text-ink-muted">and</span> {nameB}
       </div>
       <p className="mt-1 text-[12.5px] leading-snug text-ink-muted">

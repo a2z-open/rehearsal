@@ -163,7 +163,6 @@
     body {
         @apply bg-background text-foreground;
         font-weight: 450;
-        letter-spacing: -0.011em;
         overflow: hidden; /* an application: the window does not scroll, panes do */
     }
     ::selection {
@@ -185,14 +184,13 @@
     line-height: 1.03;
 }
 
-/* Small tracked mono labels: who does a step, what a field is. */
+/* Small mono labels in sentence case: who does a step, what a field is. */
 @utility label-mono {
     font-family: var(--font-mono);
-    font-size: 10px;
-    font-weight: 500;
-    letter-spacing: 0.1em;
-    line-height: 1.2;
-    text-transform: uppercase;
+    font-size: 11px;
+    font-weight: 450;
+    letter-spacing: 0;
+    line-height: 1.3;
 }
 
 @utility mono-data {
