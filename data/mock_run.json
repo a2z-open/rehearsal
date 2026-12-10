@@ -1,0 +1,96 @@
+{
+  "mock": true,
+  "run_id": "mock-0001",
+  "mode": "fog",
+  "state": "done",
+  "error": null,
+  "job_id": "job_mock_7f3a",
+  "steps": [
+    {
+      "id": "keygen",
+      "who": "pension",
+      "label": "Pension makes its keys",
+      "state": "done",
+      "seconds": 0.05
+    },
+    {
+      "id": "encrypt",
+      "who": "managers",
+      "label": "Each manager encrypts its top ten",
+      "state": "done",
+      "seconds": 0.07
+    },
+    {
+      "id": "send",
+      "who": "evaluator",
+      "label": "Encrypted lists go to the evaluator",
+      "state": "done",
+      "seconds": 0.4
+    },
+    {
+      "id": "compute",
+      "who": "fog",
+      "label": "Fog compares the lists while they stay encrypted",
+      "state": "done",
+      "seconds": 9.8
+    },
+    {
+      "id": "decrypt",
+      "who": "pension",
+      "label": "Pension decrypts three counts",
+      "state": "done",
+      "seconds": 0.3
+    }
+  ],
+  "managers": [
+    {
+      "id": "altimeter",
+      "ciphertext_bytes": 2098021,
+      "fingerprint": "9c1f04be"
+    },
+    {
+      "id": "tiger",
+      "ciphertext_bytes": 2098021,
+      "fingerprint": "41d7a2e0"
+    },
+    {
+      "id": "coatue",
+      "ciphertext_bytes": 2098021,
+      "fingerprint": "e6b93a55"
+    }
+  ],
+  "up_bytes": 12587026,
+  "down_bytes": 3148881,
+  "total_seconds": 10.62,
+  "review_at": 6,
+  "pairs": [
+    {
+      "a": "altimeter",
+      "b": "tiger",
+      "decrypted": 6.00031,
+      "count": 6,
+      "twin": 6,
+      "abs_error": 0.00031,
+      "match": true
+    },
+    {
+      "a": "altimeter",
+      "b": "coatue",
+      "decrypted": 3.99987,
+      "count": 4,
+      "twin": 4,
+      "abs_error": 0.00013,
+      "match": true
+    },
+    {
+      "a": "coatue",
+      "b": "tiger",
+      "decrypted": 5.00008,
+      "count": 5,
+      "twin": 5,
+      "abs_error": 8e-05,
+      "match": true
+    }
+  ],
+  "max_abs_error": 0.00031
+}

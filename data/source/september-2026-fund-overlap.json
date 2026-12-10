@@ -1,0 +1,295 @@
+{
+  "title": "September 2026 public hedge-fund holdings overlap replay",
+  "positions_as_of": "2026-09-30",
+  "filings_published": "2026-11-16",
+  "scope": "Public manager-level 13F snapshots. This fixture measures shared top-ten long-stock securities. The figures do not describe net exposures, performance, private funds within a filing, or positions on the November selloff date.",
+  "ranking": "Within each filing sum reported USD market value by upper-case CUSIP for equities and depositary shares. Exclude options, warrants, units and ETFs. Rank descending by value, breaking ties by CUSIP ascending. Match security classes exactly.",
+  "encoding": {
+    "public_dictionary": "https://www.sec.gov/files/investment/13flist2026q3.txt",
+    "dictionary_sha256": "bf6d2cd21d238ba21ebef7a18824e71f40b269fa5961767dc0721513de213179",
+    "index_rule": "Read the first 9 characters of every row in the SEC text file, remove duplicate CUSIPs, sort in ascending ASCII order, and index from zero. All parties use the same public dictionary.",
+    "unique_security_ids": 23719,
+    "vector_length": 32768,
+    "input_rule": "For each manager set its ten listed slots to 1. Set all other slots to 0.",
+    "result_rule": "For each pair, sum their elementwise products. Each approved output is one count from 0 to 10."
+  },
+  "managers": {
+    "Altimeter Capital Management": {
+      "accession": "0001541617-26-000010",
+      "sec_holdings_xml": "https://www.sec.gov/Archives/edgar/data/1541617/000154161726000010/q3202613f.xml",
+      "eligible_reported_longs_usd": 9797081109,
+      "top_ten_by_value": [
+        {
+          "security": "NVIDIA CORPORATION",
+          "cusip": "67066G104",
+          "value_usd": 2285186039,
+          "slot": 13707
+        },
+        {
+          "security": "META PLATFORMS INC",
+          "cusip": "30303M102",
+          "value_usd": 1231865441,
+          "slot": 6378
+        },
+        {
+          "security": "CEREBRAS SYSTEMS INC",
+          "cusip": "15675D103",
+          "value_usd": 1010646202,
+          "slot": 3480
+        },
+        {
+          "security": "TESLA INC",
+          "cusip": "88160R101",
+          "value_usd": 679617266,
+          "slot": 18151
+        },
+        {
+          "security": "SNOWFLAKE INC",
+          "cusip": "833445109",
+          "value_usd": 654077450,
+          "slot": 17272
+        },
+        {
+          "security": "TAIWAN SEMICONDUCTOR MFG LTD",
+          "cusip": "874039100",
+          "value_usd": 653959770,
+          "slot": 17947
+        },
+        {
+          "security": "AMAZON COM INC",
+          "cusip": "023135106",
+          "value_usd": 611005494,
+          "slot": 1033
+        },
+        {
+          "security": "MICROSOFT CORP",
+          "cusip": "594918104",
+          "value_usd": 607084853,
+          "slot": 12738
+        },
+        {
+          "security": "UBER TECHNOLOGIES INC",
+          "cusip": "90353T100",
+          "value_usd": 603421693,
+          "slot": 19351
+        },
+        {
+          "security": "ARM HOLDINGS PLC",
+          "cusip": "042068205",
+          "value_usd": 462659145,
+          "slot": 1593
+        }
+      ]
+    },
+    "Coatue Management": {
+      "accession": "0000919574-26-007862",
+      "sec_holdings_xml": "https://www.sec.gov/Archives/edgar/data/1135730/000091957426007862/infotable.xml",
+      "eligible_reported_longs_usd": 54494839835,
+      "top_ten_by_value": [
+        {
+          "security": "TAIWAN SEMICONDUCTOR MANUFAC",
+          "cusip": "874039100",
+          "value_usd": 4305233363,
+          "slot": 17947
+        },
+        {
+          "security": "MICRON TECHNOLOGY INC",
+          "cusip": "595112103",
+          "value_usd": 3488055247,
+          "slot": 12766
+        },
+        {
+          "security": "MICROSOFT CORP",
+          "cusip": "594918104",
+          "value_usd": 3312369235,
+          "slot": 12738
+        },
+        {
+          "security": "META PLATFORMS INC",
+          "cusip": "30303M102",
+          "value_usd": 3273811333,
+          "slot": 6378
+        },
+        {
+          "security": "LAM RESEARCH CORP",
+          "cusip": "512807306",
+          "value_usd": 3260800115,
+          "slot": 11745
+        },
+        {
+          "security": "SPACE EXPLORATION TECHN CORP",
+          "cusip": "84615Q103",
+          "value_usd": 2935184357,
+          "slot": 17392
+        },
+        {
+          "security": "AMAZON COM INC",
+          "cusip": "023135106",
+          "value_usd": 2894632923,
+          "slot": 1033
+        },
+        {
+          "security": "BROADCOM INC",
+          "cusip": "11135F101",
+          "value_usd": 2341190574,
+          "slot": 2808
+        },
+        {
+          "security": "GE VERNOVA INC",
+          "cusip": "36828A101",
+          "value_usd": 2339796521,
+          "slot": 7780
+        },
+        {
+          "security": "APPLIED MATLS INC",
+          "cusip": "038222105",
+          "value_usd": 2309414581,
+          "slot": 1475
+        }
+      ]
+    },
+    "Tiger Global Management": {
+      "accession": "0000919574-26-008062",
+      "sec_holdings_xml": "https://www.sec.gov/Archives/edgar/data/1167483/000091957426008062/infotable.xml",
+      "eligible_reported_longs_usd": 20173101170,
+      "top_ten_by_value": [
+        {
+          "security": "NVIDIA CORPORATION",
+          "cusip": "67066G104",
+          "value_usd": 2740560000,
+          "slot": 13707
+        },
+        {
+          "security": "AMAZON COM INC",
+          "cusip": "023135106",
+          "value_usd": 2311877799,
+          "slot": 1033
+        },
+        {
+          "security": "META PLATFORMS INC",
+          "cusip": "30303M102",
+          "value_usd": 1630449026,
+          "slot": 6378
+        },
+        {
+          "security": "TAIWAN SEMICONDUCTOR MANUFAC",
+          "cusip": "874039100",
+          "value_usd": 1429664790,
+          "slot": 17947
+        },
+        {
+          "security": "MICROSOFT CORP",
+          "cusip": "594918104",
+          "value_usd": 1162699678,
+          "slot": 12738
+        },
+        {
+          "security": "ALPHABET INC",
+          "cusip": "02079K305",
+          "value_usd": 1152398929,
+          "slot": 964
+        },
+        {
+          "security": "CORPAY INC",
+          "cusip": "219948106",
+          "value_usd": 835442202,
+          "slot": 4373
+        },
+        {
+          "security": "CEREBRAS SYSTEMS INC",
+          "cusip": "15675D103",
+          "value_usd": 789893545,
+          "slot": 3480
+        },
+        {
+          "security": "LAM RESEARCH CORP",
+          "cusip": "512807306",
+          "value_usd": 720533795,
+          "slot": 11745
+        },
+        {
+          "security": "SEA LTD",
+          "cusip": "81141R100",
+          "value_usd": 691997494,
+          "slot": 16778
+        }
+      ]
+    }
+  },
+  "expected_plaintext_pair_counts": [
+    {
+      "managers": [
+        "Altimeter Capital Management",
+        "Coatue Management"
+      ],
+      "count": 4
+    },
+    {
+      "managers": [
+        "Altimeter Capital Management",
+        "Tiger Global Management"
+      ],
+      "count": 6
+    },
+    {
+      "managers": [
+        "Coatue Management",
+        "Tiger Global Management"
+      ],
+      "count": 5
+    }
+  ],
+  "public_context_for_altimeter_and_tiger_only": {
+    "Altimeter Capital Management": {
+      "six_shared_longs_usd": 6399747799,
+      "percent_of_eligible_reported_longs": 65.323
+    },
+    "Tiger Global Management": {
+      "six_shared_longs_usd": 10065144838,
+      "percent_of_eligible_reported_longs": 49.894
+    }
+  },
+  "incident": {
+    "date": "2026-11-05",
+    "source": "https://www.docs.citi.com/WealthOCIO/20261110_CIO_Weekly_Bulletin.pdf",
+    "second_source": "https://www.s3partners.com/articles/when-crowding-gets-punished"
+  },
+  "verification": "The counts were calculated in plaintext from public SEC information tables. This fixture contains no Fog job, encrypted results or hardware timing.",
+  "earlier_public_comparison": {
+    "positions_as_of": "2026-06-30",
+    "filings_published": "2026-08-14",
+    "managers": {
+      "Altimeter Capital Management": {
+        "sec_holdings_xml": "https://www.sec.gov/Archives/edgar/data/1541617/000154161726000008/2026altimeterq2.xml",
+        "top_ten_cusips_by_value": [
+          "67066G104",
+          "15675D103",
+          "30303M102",
+          "874039100",
+          "21873S108",
+          "042068205",
+          "023135106",
+          "90353T100",
+          "833445109",
+          "594918104"
+        ]
+      },
+      "Tiger Global Management": {
+        "sec_holdings_xml": "https://www.sec.gov/Archives/edgar/data/1167483/000091957426005427/infotable.xml",
+        "top_ten_cusips_by_value": [
+          "874039100",
+          "023135106",
+          "67066G104",
+          "02079K305",
+          "30303M102",
+          "512807306",
+          "81141R100",
+          "038222105",
+          "36828A101",
+          "594918104"
+        ]
+      }
+    },
+    "expected_plaintext_pair_count": 5
+  }
+}

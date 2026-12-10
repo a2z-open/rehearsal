@@ -7,3 +7,5 @@ __pycache__/
 # logs carry local paths, and the raw Fog job record may carry a token
 out/*.log
 out/job.json
+node_modules/
+dist/
