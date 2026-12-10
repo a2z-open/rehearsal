@@ -61,7 +61,7 @@ export function Pipeline({
   return (
     <section aria-label="Encrypted check" className="rounded-xl border bg-paper-raised">
       <div className="flex flex-wrap items-center justify-between gap-3 px-3 pt-4 sm:px-5">
-        <h4 className="text-base font-semibold">Encrypted check</h4>
+        <h4 className="text-base font-semibold">{run.state === 'done' ? 'Run another check' : 'Encrypted check'}</h4>
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <ToggleGroup
             aria-label="Run mode" aria-describedby="run-mode-help"

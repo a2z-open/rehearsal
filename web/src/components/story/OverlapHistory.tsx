@@ -11,7 +11,7 @@ export function OverlapHistory() {
   return (
     <figure className="rounded-xl border bg-paper-raised p-4 sm:p-6">
       <figcaption>
-        <h3 className="display text-[26px]">How overlap changed from June to September</h3>
+        <h3 className="display text-[26px]">Altimeter and Tiger Global shared five stocks in June and six in September</h3>
         <p className="mt-2 text-sm text-ink-muted">Shared stocks out of each hedge fund’s top 10, based on public reports.</p>
       </figcaption>
 

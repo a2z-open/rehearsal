@@ -1,5 +1,5 @@
 // What one manager sees when "View as" is set to it (PLAN.md, "Manager UI and story", task 1).
-// Its own ten positions, marked private. Its encrypted file. What you send, and what the
+// Its own ten positions, marked private. Its encrypted file. Sent for comparison, and what the
 // pension learns. A manager never sees another manager's list, and never sees a count.
 import { ArrowRight, EyeOff, Lock, Send } from 'lucide-react'
 import { useState } from 'react'
@@ -159,23 +159,23 @@ function Flow({ manager, managers }: { manager: Manager; managers: Manager[] }) 
   // and the current managers with each other
   const others = managers.filter((m) => m.id !== manager.id)
   return (
-    <section aria-label="What you send" className="grid gap-4 sm:grid-cols-2">
+    <section aria-label="Sent for comparison" className="grid gap-4 sm:grid-cols-2">
       <div className="rounded-xl border bg-paper-raised p-5">
         <div className="label-mono flex items-center gap-2 text-ink-muted">
           <Send className="size-3" aria-hidden="true" />
-          What you send
+          Sent for comparison
         </div>
         <p className="display mt-3 text-[24px] leading-tight">
           One encrypted file
         </p>
         <p className="mt-2 text-[13px] leading-relaxed text-ink-muted">
-          The service that compares the lists gets the file. The file stays encrypted during the check.
+          Umbra compares your list with each other fund’s list while the files stay encrypted.
         </p>
       </div>
       <div className="rounded-xl border bg-paper-raised p-5">
         <div className="label-mono flex items-center gap-2 text-ink-muted">
           <EyeOff className="size-3" aria-hidden="true" />
-          What the pension sees
+          Returned to the pension
         </div>
         <p className="display mt-3 text-[24px] leading-tight">
           One count per comparison
@@ -215,12 +215,12 @@ export function ManagerView({ manager, run, managers }: ManagerViewProps) {
           {MANAGER_ROLE_LABEL[manager.role]}
         </p>
         <h2 className="display mt-3 max-w-[900px] text-[32px] text-balance sm:text-[42px]">
-          Your holdings stay private
+          {manager.name}’s top 10 stocks
         </h2>
         <p className="mt-3.5 max-w-[70ch] text-[14.5px] leading-relaxed text-ink-muted">
           {candidate
-            ? 'Show how much your holdings differ from the hedge funds the pension already invests with.'
-            : 'Help the pension compare its hedge funds while keeping your stock list private.'}
+            ? 'The pension is considering investing with you. It can check how many stocks you share with its other hedge funds without seeing your list.'
+            : 'The pension already invests with you. It can check how many of your top stocks another hedge fund also holds without seeing your list.'}
         </p>
       </header>
       </Reveal>

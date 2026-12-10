@@ -2,9 +2,10 @@
 import { ArrowRight } from 'lucide-react'
 import { useState } from 'react'
 
-import { CountUp, Depth, Reveal, Tilt } from '@/components/fx/fx'
+import { Depth, Reveal, Tilt } from '@/components/fx/fx'
 import { useFollowMouse } from '@/components/fx/motion'
 import { ProofPanel } from '@/components/proof/ProofPanel'
+import { Button } from '@/components/ui/button'
 import { RunDetails } from '@/components/shell/RunDetails'
 import type { Manager, Run, RunMode, RunPair } from '@/lib/run'
 import { formatBytes, managerName, runFailureMessage } from '@/lib/run'
@@ -19,6 +20,7 @@ export interface PensionViewProps {
   run: Run
   managers: Manager[]
   start: (mode: RunMode) => void
+  onStory: () => void
 }
 
 function findPair(pairs: RunPair[], a: string, b: string): RunPair | undefined {
@@ -57,7 +59,7 @@ function Decision({
     }[run.state]
 
     const message = {
-      idle: `Compare ${candidate.name}’s 10 largest holdings with the top 10 for each hedge fund we already invest with.`,
+      idle: `We’re considering investing with ${candidate.name}. The check counts how many of its top 10 stocks also appear in each existing fund’s top 10. The stock names stay private.`,
       running: 'The results will appear here when the check finishes.',
       failed: runFailureMessage(run),
     }[run.state]
@@ -73,10 +75,10 @@ function Decision({
   if (!reviewedPair) {
     return (
       <section role="status" className="rounded-xl border bg-paper-raised p-5 sm:p-7">
-        <h2 className="display text-[32px] sm:text-[42px]">No review needed</h2>
+        <h2 className="display text-[32px] sm:text-[42px]">No review needed for {candidate.name}</h2>
         <p className="mt-2 text-sm leading-relaxed text-ink-muted">
           {candidate.name} shares {run.review_at - 1} or fewer of its top 10 stocks with each hedge fund we already invest with. The
-          investment goes ahead as normal. At {run.review_at} or more, the committee would review it first.
+          committee reviews an investment when the count reaches {run.review_at}.
         </p>
       </section>
     )
@@ -89,38 +91,37 @@ function Decision({
       <div className="grid items-center gap-5 sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] sm:gap-7">
         <div>
           <h2 className="display max-w-[18ch] text-[30px] sm:text-[38px] lg:text-[44px]">
-            Review the proposed investment
+            Review {candidate.name} before investing
           </h2>
           <p className="mt-3 max-w-[32ch] text-sm leading-relaxed text-ink-muted">
-            {run.review_at - 1} or fewer shared stocks is fine. At {run.review_at} or more, the committee reviews the
-            investment before approving it.
+            We already invest with {other}. Both funds could lose money if the same stocks fall.
           </p>
         </div>
 
         <Tilt max={10} className="min-w-0 rounded-lg border border-white/85 bg-white/95 p-4 shadow-[0_10px_28px_#25366d1a] sm:p-5">
-          <Depth z={46} className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+          <Depth z={24}>
+            <p className="text-sm font-semibold">{candidate.name} and {other}</p>
+          </Depth>
+          <Depth z={46} className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1">
             <strong className="display text-[50px] leading-none tabular-nums text-violet sm:text-[60px]">
-              <CountUp value={reviewedPair.count} />
+              {reviewedPair.count}
             </strong>
             <span className="text-lg text-ink-muted">
               of 10 stocks {reviewedPair.count === 1 ? 'overlaps' : 'overlap'}
             </span>
-          </Depth>
-          <Depth z={24}>
-            <p className="mt-3 text-sm font-semibold">{candidate.name} and {other}</p>
           </Depth>
         </Tilt>
       </div>
 
       <div className="mt-5 flex items-start gap-2 border-t border-ink/10 pt-4 text-sm">
         <ArrowRight aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-violet" />
-        <p><strong className="font-semibold">Ask {candidate.name}</strong> “How would investing with you spread our risk?”</p>
+        <p>At {run.review_at} or more shared stocks, the committee reviews the investment. Ask {candidate.name} how investing with them would spread our risk.</p>
       </div>
     </section>
   )
 }
 
-export function PensionView({ run, managers, start }: PensionViewProps) {
+export function PensionView({ run, managers, start, onStory }: PensionViewProps) {
   const [mode, setMode] = useState<RunMode>('fog')
 
   const candidate = managers.find((m) => m.role === 'candidate') ?? managers[0]
@@ -152,7 +153,7 @@ export function PensionView({ run, managers, start }: PensionViewProps) {
       {(run.state === 'done' || run.pairs.length > 0) && results.length > 0 && (
         <section aria-labelledby="pair-results">
           <h3 id="pair-results" className="mb-3 text-base font-semibold">
-            {reviewedPair ? 'Other comparisons' : 'Comparison results'}
+            {reviewedPair ? 'Other fund comparisons' : 'Shared stocks by fund'}
           </h3>
           <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-3 sm:gap-4">
             {results.map(({ a, b, includesCandidate, pair }, i) => (
@@ -172,6 +173,13 @@ export function PensionView({ run, managers, start }: PensionViewProps) {
         </section>
       )}
 
+      {run.state === 'done' && (
+        <Button variant="link" className="h-auto max-w-full self-start whitespace-normal px-0 text-left" onClick={onStory}>
+          Explore the risk behind the shared stocks
+          <ArrowRight aria-hidden="true" />
+        </Button>
+      )}
+
       <Reveal delay={200}>
       <RunDetails expandByDefault={run.state !== 'done'}>
         <div className="flex min-w-0 flex-col gap-4">
@@ -185,6 +193,9 @@ export function PensionView({ run, managers, start }: PensionViewProps) {
 
           <section aria-label="Encrypted files" className="dark rounded-xl bg-night p-3 text-on-night sm:p-4">
             <h4 className="mb-3 text-sm font-semibold">Encrypted files</h4>
+            <p className="mb-3 max-w-prose text-sm text-on-night/80">
+              Each fund sends an encrypted list. The service compares the lists and sends the pension a count for each pair. The stock names stay private.
+            </p>
             <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-2">
               <SealedFile manager={candidate} run={run} />
               {current.map((m) => (
@@ -194,7 +205,7 @@ export function PensionView({ run, managers, start }: PensionViewProps) {
           </section>
 
           <section aria-labelledby="run-evidence" className="min-w-0 rounded-xl border px-3 py-4 sm:px-5">
-            <h4 id="run-evidence" className="mb-4 text-base font-semibold">How we checked the results</h4>
+            <h4 id="run-evidence" className="mb-4 text-base font-semibold">Results and timing</h4>
             <ProofPanel run={run} managers={managers} />
           </section>
         </div>

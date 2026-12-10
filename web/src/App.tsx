@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { ManagerView } from '@/components/manager/ManagerView'
 import { PensionView } from '@/components/pension/PensionView'
@@ -16,21 +16,32 @@ export default function App() {
   const [viewAs, setViewAs] = useState<ViewAs>('pension')
   const [screen, setScreen] = useState<Screen>('check')
 
+  const main = useRef<HTMLElement>(null)
+
+  function switchPage(next: Screen) {
+    setScreen(next)
+    main.current?.focus({ preventScroll: true })
+    window.scrollTo(0, 0)
+  }
+
   const manager = managers.find((m) => m.id === viewAs)
-  const title = manager ? manager.name : 'Pension'
-  const subtitle = manager
-    ? 'This hedge fund’s own holdings'
-    : 'Shows how many stocks the hedge funds share'
+  const title = screen === 'story' ? 'Investment risk' : manager?.name ?? 'Pension'
+  const subtitle = screen === 'story'
+    ? 'Altimeter and Tiger Global in 2026'
+    : manager ? 'Private holdings' : 'Comparing each hedge fund’s 10 largest holdings'
 
   return (
     <TooltipProvider>
       <div className="grid min-h-dvh bg-background lg:grid-cols-[184px_minmax(0,1fr)]">
-        <Rail managers={managers} viewAs={viewAs} onViewAs={setViewAs} />
+        <Rail managers={managers} viewAs={viewAs} onViewAs={(view) => {
+          setViewAs(view)
+          setScreen('check')
+        }} />
 
-        <main className="min-w-0">
-          <TopBar title={title} subtitle={subtitle} screen={screen} onScreen={setScreen} source={source} online={online} run={run} />
+        <main ref={main} tabIndex={-1} className="min-w-0 focus:outline-none">
+          <TopBar title={title} subtitle={subtitle} screen={screen} onScreen={switchPage} source={source} online={online} run={run} />
           {screen === 'story' ? (
-            <StoryPanel run={run} managers={managers} />
+            <StoryPanel onBack={() => switchPage('check')} />
           ) : manager ? (
             <>
               <ManagerView manager={manager} run={run} managers={managers} />
@@ -41,7 +52,7 @@ export default function App() {
               </div>
             </>
           ) : (
-            <PensionView run={run} managers={managers} start={start} />
+            <PensionView run={run} managers={managers} start={start} onStory={() => switchPage('story')} />
           )}
         </main>
       </div>
