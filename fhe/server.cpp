@@ -16,6 +16,9 @@ constexpr double SIGMA = 16000.0;
 
 // Gaussian noise that sums to zero. The values stay continuous on purpose: the multiplication error
 // in a slot is larger where a manager holds that security, and rounded noise would expose it.
+// The level the product is at when the noise is added: one level below a fresh ciphertext (see common.hpp).
+constexpr uint32_t NOISE_LEVEL = 1;
+
 static std::vector<double> zero_sum_noise() {
     std::normal_distribution<double> gauss(0.0, SIGMA);
     auto& prng = PseudoRandomNumberGenerator::GetPRNG();
@@ -76,7 +79,7 @@ int main(int argc, char* argv[]) {
         // Fresh noise for every pair, encrypted before start() so the recorder captures it as an input.
         // It is encrypted, not added as a plaintext, so that it also re-randomizes the result (see common.hpp).
         std::vector<Ciphertext<DCRTPoly>> noise;
-        for (size_t i = 0; i < pairs.size(); i++) noise.push_back(cc->Encrypt(pk, cc->MakeCKKSPackedPlaintext(zero_sum_noise())));
+        for (size_t i = 0; i < pairs.size(); i++) noise.push_back(cc->Encrypt(pk, cc->MakeCKKSPackedPlaintext(zero_sum_noise(), 1, NOISE_LEVEL)));
 
         std::vector<Ciphertext<DCRTPoly>> out(pairs.size());
         if (cpu) {

@@ -253,9 +253,9 @@ def run(mode, publish=write_run):
             sent = re.search(r"POSTing (\d+) bytes", log)
             if sent:  # what really left for the Fog: the lists, the noise and the recorded job
                 result["up_bytes"] = int(sent.group(1))
-            if result["job_id"]:
-                got = subprocess.run(fog_cmd() + ["get", result["job_id"]], capture_output=True, text=True)
-                (OUT / "job.json").write_text(got.stdout)
+            if result["job_id"]:  # the job record is bookkeeping: fetch it without making the run wait
+                with open(OUT / "job.json", "w") as record:
+                    subprocess.Popen(fog_cmd() + ["get", result["job_id"]], stdout=record, stderr=subprocess.DEVNULL)
 
         with timed(result, "decrypt", publish):
             answers = sorted(ev.glob("result_*.bin"))

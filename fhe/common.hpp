@@ -64,5 +64,7 @@ inline double seconds_since(std::chrono::steady_clock::time_point start) {
 // noisy slot values the pension decrypts.
 inline Ciphertext<DCRTPoly> run_circuit(CryptoContext<DCRTPoly>& cc, const Ciphertext<DCRTPoly>& a,
                                         const Ciphertext<DCRTPoly>& b, const Ciphertext<DCRTPoly>& noise) {
-    return cc->Compress(cc->EvalAdd(cc->EvalMultNoRelin(a, b), noise), 1);
+    // The product drops to its last level first, and the noise is added there. The noise file is then
+    // half the size (one level, not two), and the Fog adds it without adjusting its scale.
+    return cc->EvalAdd(cc->Compress(cc->EvalMultNoRelin(a, b), 1), noise);
 }

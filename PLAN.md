@@ -6,23 +6,25 @@ The name: in an eclipse, the umbra is where one body fully covers another. Umbra
 
 We are building a working three-minute demo, not a product. Submissions close at **2:50 PM**. Feature freeze is **2:30 PM**.
 
-## Engine status (updated 12:55)
+## Engine status (updated 1:10)
 
-**Umbra runs on the Fog.** Nine Fog runs so far, from the command line and through the API, and every one returned 6, 4 and 5, matching the plaintext answers.
+**Umbra runs on the Fog.** 25 complete Fog runs so far, from the command line and through the API, and every one returned 6, 4 and 5, matching the plaintext answers.
 
 | Measured on the Fog | Value |
 |---|---|
-| Wall time for the whole run, median of three | **8.3 seconds** (the three runs: 12.8, 8.3, 6.8) |
-| Time the job spent running on the Fog | 4 to 9 seconds, plus 1 to 4 seconds waiting in the queue |
-| Sent to the Fog | 16.5 MiB: three encrypted lists, three encrypted noise files and the recorded job |
+| Wall time for the whole run, median of five | **6.4 seconds** (the five runs: 5.1, 5.0, 11.1, 6.4, 6.5) |
+| Time the job spent running on the Fog | 2 to 6 seconds in most runs, plus 1 to 4 seconds waiting in the queue |
+| Sent to the Fog | 13.5 MiB: three encrypted lists (2.0 MiB each), three encrypted noise files (1.0 MiB each) and the recorded job |
 | Received back | 4.5 MiB: three encrypted results |
-| Largest error against the plaintext answer | 0.0003 on the Fog, 0.0006 on the simulator (a match needs under 0.01) |
-| Fog job IDs of the three timed runs | `acb3a757-a0f6-48b8-a231-24566e1b5cb2`, `f81a894e-eac6-45c5-aea7-e25ef1737f2b`, `0eb8221b-21ba-432b-9f21-c1a162d99e54` |
+| Largest error against the plaintext answer | 0.0005 on the Fog, 0.0006 on the simulator (a match needs under 0.01) |
+| Fog job IDs of the five timed runs | `45b0f20f-177f-4a77-ae0c-8660a4e88cb4`, `583accde-9090-44d1-a409-202e054633ce`, `eca8df3c-c9c4-4768-a806-acd12311679d`, `e25cbe42-8a57-4fd9-a5c7-90c00ac3e43c`, `ccea1509-f874-4654-a323-a6237e1749d6` |
 | Fog login check (7 times 13) | 91, job `fe354946-1a5f-4824-9270-b4f24bb16306` |
 
 - **All three pairs run in one Fog job.** The fallback of one job per pair was not needed.
 - **The evaluator now holds no evaluation key.** The first Fog run used a multiplication key and took 12.4 seconds. Leaving out the key-switching step cut the recorded job from 703 instructions to 244 and the job's time on the Fog from about 10 seconds to about 5. The pension still decrypts with its one secret key. Story role: this is a stronger line for the pitch, see the privacy model below.
-- **Wall time varies from run to run** with the Fog's queue: single runs have taken between 5.3 and 12.8 seconds. The screen shows that run's own time. In the pitch say "median of three runs, 8.3 seconds".
+- **Wall time varies from run to run** with the Fog and the network: single runs of the same job have taken between 5.0 and 14.5 seconds. The screen shows that run's own time. In the pitch say "median of five runs, 6.4 seconds".
+- **Where the seconds go** in a typical 6-second run: about 1 second to get a Fog worker, 0.2 seconds of our own work, 1.5 seconds to pack and upload, 3 seconds waiting for the Fog's answer, and 0.4 seconds for the pension and the managers. Our own code is under a tenth of the run.
+- **Speed work at 1:05.** Two changes shipped. The run no longer waits for a job-record lookup, which saves 0.5 seconds on every run. The noise is now added after the product drops to its last level, so each noise file is 1.0 MiB instead of 2.0 MiB: the upload fell from 16.5 to 13.5 MiB and the recorded job from 244 instructions to 193. We ran the old and new versions alternately, four runs each, and the medians were 7.2 and 7.2 seconds, so the second change saves bytes but no time we can measure. The earlier 8.3-second median included the lookup.
 - **Replay was tested during a live Fog run:** it took over at once, stopped the upload, cancelled the Fog job, and the next Fog run started normally.
 - **To start the demo from an empty screen,** delete `out/run.json` on the build Mac. The API then reports `idle` until the first run.
 - The API is ready on the build Mac: `python3 run/serve.py`, then `POST /api/run` with `{"mode": "fog"}` or `{"mode": "sim"}`. A simulator run takes under a second.
@@ -140,7 +142,7 @@ Folders: `fhe/`, `run/`. The REHEARSAL client, decrypt, secret-key guard and tim
 
 1. `fog login`, then `./run/run_all.sh --mult` returns 91 with a job ID.
 2. Four programs in `fhe/`: `keygen`, `encrypt`, `server`, `decrypt`. Parameters: CKKS, ring dimension 65,536, depth 1, 42-bit scaling, 60-bit first modulus. `keygen` makes the pension's key pair and no evaluation key.
-3. The server computes one result per pair: `Compress(EvalAdd(EvalMultNoRelin(ct_a, ct_b), noise), 1)`. The product stays a three-part ciphertext, which the pension's secret key decrypts directly. The noise rules are strict:
+3. The server computes one result per pair: `EvalAdd(Compress(EvalMultNoRelin(ct_a, ct_b), 1), noise)`. The product stays a three-part ciphertext, which the pension's secret key decrypts directly. The noise is encrypted at the product's last level, so it is added after the level drop. The noise rules are strict:
    - Draw 32,768 Gaussian values with standard deviation 16,000, then subtract their mean so they sum to zero.
    - Keep them continuous. Never round them. The multiplication error in a slot is larger where a manager holds that stock, and rounded noise would let the pension read that.
    - Use fresh noise for every pair. Encrypt it with the pension's public key and tag it before recording starts.
@@ -149,7 +151,7 @@ Folders: `fhe/`, `run/`. The REHEARSAL client, decrypt, secret-key guard and tim
 6. `run/run_all.py` writes `out/run.json` after every step, in the shape above. `run/serve.py` serves the API on port 8787.
 7. Fog run. Done: all three pairs run in one job.
 8. Save every good Fog run to `out/last_fog_run.json`. `mode: "replay"` plays it back and shows its real timings. Done.
-9. Three Fog runs, report the median wall time. Done: 8.3 seconds.
+9. Timed Fog runs, report the median wall time. Done: 6.4 seconds, median of five.
 
 ## Data (Se9uencer)
 

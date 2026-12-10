@@ -54,19 +54,19 @@ python3 twin/verify.py
 
 ## Measured numbers
 
-Umbra has run on the Fog seven times. Every run returned 6, 4 and 5, matching the plaintext answers, with all three pairs in one Fog job.
+Umbra has run on the Fog 25 times. Every run returned 6, 4 and 5, matching the plaintext answers, with all three pairs in one Fog job.
 
 | Measure | Value |
 |---|---|
-| Wall time for the whole run, median of three timed runs | **8.3 s** (12.8, 8.3, 6.8) |
-| Time the job spent running on the Fog | 4 to 9 s, plus 1 to 4 s in the queue |
+| Wall time for the whole run, median of five timed runs | **6.4 s** (5.1, 5.0, 11.1, 6.4, 6.5) |
+| Time the job spent running on the Fog | 2 to 6 s in most runs, plus 1 to 4 s in the queue |
 | Encrypted file per manager | 2.0 MiB |
-| Sent to the Fog | 17.3 MB: three encrypted lists, three encrypted noise files and the recorded job |
-| Received back | 4.7 MB: three encrypted results |
-| Largest error against the plaintext answer | 0.0003 (a match needs under 0.01) |
-| Fog job IDs of the three timed runs | `acb3a757-a0f6-48b8-a231-24566e1b5cb2`, `f81a894e-eac6-45c5-aea7-e25ef1737f2b`, `0eb8221b-21ba-432b-9f21-c1a162d99e54` |
+| Sent to the Fog | 13.5 MiB: three encrypted lists, three encrypted noise files and the recorded job |
+| Received back | 4.5 MiB: three encrypted results |
+| Largest error against the plaintext answer | 0.0005 (a match needs under 0.01) |
+| Fog job IDs of the five timed runs | `45b0f20f-177f-4a77-ae0c-8660a4e88cb4`, `583accde-9090-44d1-a409-202e054633ce`, `eca8df3c-c9c4-4768-a806-acd12311679d`, `e25cbe42-8a57-4fd9-a5c7-90c00ac3e43c`, `ccea1509-f874-4654-a323-a6237e1749d6` |
 
-Dropping the evaluation key cut the recorded job from 703 instructions to 244 and its time on the Fog from about 10 s to about 5 s. Wall time varies with the Fog's queue, so we quote the median.
+Dropping the evaluation key and adding the noise at the last level cut the recorded job from 703 instructions to 193 and its time on the Fog from about 10 s to between 2 and 6 s. Wall time varies with the Fog's queue, so we quote the median.
 
 ## Repository layout
 

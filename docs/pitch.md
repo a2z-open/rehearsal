@@ -26,7 +26,7 @@ Targets add up to 2:50, which leaves ten seconds of slack.
 
 > Six, five and four. The proof panel puts each decrypted value beside the plaintext answer, and the error is under a thousandth.
 >
-> Here is the Fog job ID. The whole run takes about eight seconds, the median of three timed Fog runs, and the bar shows where the time goes. Each encrypted file is about two mebibytes. The evaluator does not even hold an evaluation key, only encrypted files.
+> Here is the Fog job ID. The whole run takes about six seconds, the median of five timed Fog runs, and the bar shows where the time goes. Each encrypted file is about two mebibytes. The evaluator does not even hold an evaluation key, only encrypted files.
 
 ## 2:05 to 2:50 · The decision and why everyone says yes
 
