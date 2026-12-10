@@ -1,4 +1,5 @@
-// The page shell. Two panes: rail ("View as") | workspace (Check or Story), with the evidence under the view.
+// The page shell: rail ("View as") | workspace | evidence. Story takes the workspace and the evidence column.
+// Everything on the Check screen fits one 1440x900 window, so the presenter never scrolls.
 //
 // The other UI role fills components/manager, components/proof and components/story.
 // Nothing in this file needs to change for that.
@@ -34,19 +35,24 @@ export default function App() {
 
         <main className="flex min-h-0 min-w-0 flex-col">
           <TopBar title={title} subtitle={subtitle} screen={screen} onScreen={setScreen} source={source} online={online} run={run} />
-          <div className="min-h-0 flex-1 overflow-y-auto">
-            {screen === 'story' ? (
+          {screen === 'story' ? (
+            <div className="min-h-0 flex-1 overflow-y-auto">
               <StoryPanel run={run} managers={managers} />
-            ) : manager ? (
-              <ManagerView manager={manager} run={run} managers={managers} />
-            ) : (
-              <PensionView run={run} managers={managers} start={start} />
-            )}
-            {/* the evidence follows the view, one column, so nothing competes with the counts */}
-            <div className="mx-auto max-w-[1040px] px-8 pb-8">
-              <ProofPanel run={run} managers={managers} />
             </div>
-          </div>
+          ) : (
+            <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_340px]">
+              <div className="min-h-0 overflow-y-auto">
+                {manager ? (
+                  <ManagerView manager={manager} run={run} managers={managers} />
+                ) : (
+                  <PensionView run={run} managers={managers} start={start} />
+                )}
+              </div>
+              <aside aria-label="Evidence" className="min-h-0 overflow-y-auto border-l bg-paper-raised px-5 py-5">
+                <ProofPanel run={run} managers={managers} />
+              </aside>
+            </div>
+          )}
         </main>
 
 

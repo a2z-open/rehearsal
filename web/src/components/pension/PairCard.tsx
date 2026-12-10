@@ -43,36 +43,31 @@ export function PairCard({
   return (
     <article
       className={cn(
-        'relative flex flex-col rounded-2xl border bg-paper-raised p-5 transition-colors duration-500',
+        'relative flex flex-col rounded-2xl border bg-paper-raised p-4 transition-colors duration-500',
         review && 'border-coral/70',
       )}
     >
       <div className="flex items-center justify-between gap-2">
         <span className="label-mono text-ink-muted">{includesCandidate ? 'Candidate pair' : 'Managers we pay'}</span>
-        {count !== null &&
-          (review ? (
-            <Badge className="animate-rise bg-coral text-paper-raised">Review</Badge>
-          ) : (
-            <Badge variant="outline" className="animate-rise text-ink-muted">Below the line</Badge>
-          ))}
+        {review && <Badge className="animate-rise bg-coral text-paper-raised">Review</Badge>}
       </div>
 
-      <div className="mt-5 flex h-[84px] items-end gap-2.5">
+      <div className="mt-3 flex h-[56px] items-end gap-2">
         {count !== null ? (
-          <span className={cn('display text-[104px] leading-[0.8] tabular-nums', review && 'text-coral')}>
+          <span className={cn('display text-[72px] leading-[0.8] tabular-nums', review && 'text-coral')}>
             <RevealNumber key={count} target={count} />
           </span>
         ) : (
           <span
-            className={cn('h-[76px] w-[54px] rounded-md', runState === 'running' ? 'bg-ink/15 dot-grid' : 'bg-ink/[0.08]')}
+            className={cn('h-[52px] w-[38px] rounded-md', runState === 'running' ? 'bg-ink/15 dot-grid' : 'bg-ink/[0.08]')}
             aria-label="Not decrypted yet"
           />
         )}
-        <span className="display text-[30px] text-ink-muted">of 10</span>
+        <span className="display text-[22px] text-ink-muted">of 10</span>
       </div>
 
       {/* ten places, filled from the left: this shows how many, and deliberately not which */}
-      <div className="mt-5 flex gap-1.5" aria-hidden="true">
+      <div className="mt-3 flex gap-1.5" aria-hidden="true">
         {Array.from({ length: 10 }, (_, i) => (
           <span
             key={i}
@@ -85,12 +80,12 @@ export function PairCard({
         ))}
       </div>
 
-      <div className="mt-5 text-[15px] leading-snug font-medium">
+      <div className="mt-3 text-[14px] leading-snug font-medium">
         {nameA} <span className="font-normal text-ink-muted">and</span> {nameB}
       </div>
       <p className="mt-1 text-[12.5px] leading-snug text-ink-muted">
         {count !== null
-          ? `${count} of each manager’s ten largest positions are the same. Which ones was never decrypted.`
+          ? null
           : runState === 'running'
             ? 'Encrypted. Nobody can read this yet.'
             : runState === 'failed'

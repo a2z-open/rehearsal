@@ -4,7 +4,7 @@ import { Check, Play, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import type { Run, RunMode, RunStep, StepId } from '@/lib/run'
-import { formatSeconds, MODE_LABEL } from '@/lib/run'
+import { MODE_LABEL } from '@/lib/run'
 import { cn } from '@/lib/utils'
 
 const NARRATION: Record<StepId, string> = {
@@ -24,12 +24,6 @@ function narration(run: Run): string {
   return 'Ready. Three encrypted files, three pairs, one number each'
 }
 
-/** What kind of run the numbers on screen come from. Always in words, next to the narration. */
-function runKind(run: Run): string {
-  if (run.mock) return 'Mock playback'
-  const mode = MODE_LABEL[run.mode] ?? run.mode
-  return run.job_id ? `${mode} · job ${run.job_id}` : mode
-}
 
 function StepNode({ step, index }: { step: RunStep; index: number }) {
   if (step.state === 'done') {
@@ -68,11 +62,8 @@ export function Pipeline({
 
   return (
     <section aria-label="Encrypted check" className="rounded-2xl border bg-paper-raised">
-      <div className="flex flex-wrap items-center justify-between gap-4 px-6 pt-5">
-        <div>
-          <h3 className="display text-[26px]">Encrypted check</h3>
-          <p className="mt-1 text-[13px] text-ink-muted">Five steps. Nobody but the pension can open a result</p>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-4 px-5 pt-4">
+        <h3 className="display text-[22px]">Encrypted check</h3>
         <div className="flex items-center gap-3">
           <ToggleGroup
             aria-label="Where the check runs"
@@ -102,7 +93,7 @@ export function Pipeline({
         </div>
       </div>
 
-      <ol className="grid grid-cols-5 px-6 pt-6 pb-5">
+      <ol className="grid grid-cols-5 px-5 pt-4 pb-3">
         {run.steps.map((step, i) => (
           <li key={step.id} className="min-w-0 pr-4">
             <div className="flex items-center">
@@ -111,18 +102,14 @@ export function Pipeline({
                 <span className={cn('ml-2 h-px flex-1 transition-colors duration-500', step.state === 'done' ? 'bg-ink' : 'bg-ink/15')} />
               )}
             </div>
-            <div className="label-mono mt-3 text-ink-muted capitalize">{step.who}</div>
+            <div className="label-mono mt-2 text-ink-muted capitalize">{step.who}</div>
             <div className={cn('mt-1 text-[13px] leading-snug font-medium', step.state === 'waiting' && 'text-ink/55')}>{step.label}</div>
-            <div className={cn('mono-data mt-1.5', step.state === 'running' ? 'text-ink' : 'text-ink-muted')}>
-              {step.state === 'done' ? formatSeconds(step.seconds) : step.state === 'running' ? 'running' : step.state === 'failed' ? 'failed' : '—'}
-            </div>
           </li>
         ))}
       </ol>
 
-      <div className="flex items-center gap-4 border-t px-6 py-3 text-[13px]" aria-live="polite">
+      <div className="flex items-center gap-4 border-t px-5 py-2.5 text-[13px]" aria-live="polite">
         <span className="min-w-0 truncate text-ink">{line}</span>
-        <span className="label-mono ml-auto shrink-0 text-ink-muted">{runKind(run)}</span>
       </div>
     </section>
   )

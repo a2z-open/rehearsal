@@ -89,21 +89,6 @@ export function Rail({
         </div>
       </div>
 
-      <div className="mt-auto border-t border-on-night/10 px-5 py-4">
-        <div className="label-mono pb-2.5 text-on-night-muted">Who holds what</div>
-        <dl className="flex flex-col gap-2 text-[12px] leading-snug">
-          {[
-            ['Secret key', 'Pension only'],
-            ['Positions', 'Each manager, on its own machine'],
-            ['Evaluator', 'Encrypted files only'],
-          ].map(([k, v]) => (
-            <div key={k} className="flex justify-between gap-3">
-              <dt className="shrink-0 text-on-night-muted">{k}</dt>
-              <dd className="text-right text-on-night/90">{v}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
     </aside>
   )
 }
