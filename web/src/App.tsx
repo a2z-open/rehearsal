@@ -8,6 +8,8 @@ import { Rail, TopBar } from '@/components/shell/Shell'
 import type { Screen, ViewAs } from '@/components/shell/Shell'
 import { StoryPanel } from '@/components/story/StoryPanel'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { UmbraCheck } from '@/components/umbra/UmbraCheck'
+import { UmbraFlow } from '@/components/umbra/UmbraFlow'
 import { useManagers, useRun } from '@/lib/run'
 
 export default function App() {
@@ -52,7 +54,15 @@ export default function App() {
               </div>
             </>
           ) : (
-            <PensionView run={run} managers={managers} start={start} onStory={() => switchPage('story')} />
+            <>
+              <div className="mx-auto max-w-[1040px] px-4 sm:px-8">
+                <UmbraCheck run={run} online={online} start={start} managers={managers} />
+              </div>
+              <PensionView run={run} managers={managers} start={start} onStory={() => switchPage('story')} />
+              <div className="mx-auto max-w-[1040px] px-4 sm:px-8">
+                <UmbraFlow />
+              </div>
+            </>
           )}
         </main>
       </div>

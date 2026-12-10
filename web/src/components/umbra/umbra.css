@@ -1,0 +1,104 @@
+/* The black-and-white encrypted check and the flow diagram. Every rule is scoped to .ux or .ux-flow. */
+.ux, .ux-flow {
+  --ux-ink: #0a0a0a;
+  --ux-muted: rgba(10, 10, 10, .58);
+  --ux-faint: rgba(10, 10, 10, .3);
+  --ux-line: rgba(10, 10, 10, .1);
+  --ux-line-strong: rgba(10, 10, 10, .2);
+  --ux-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --ux-mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', monospace;
+  color: var(--ux-ink);
+  font-family: var(--ux-sans);
+}
+.ux button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.ux-panel { position: relative; margin: 3rem 0 6.5rem; height: 640px; }
+.ux-screen { position: absolute; inset: 0; border-radius: 22px; overflow: hidden; background: #fff; border: 1px solid var(--ux-line-strong);
+  box-shadow: 0 40px 100px -50px rgba(10, 10, 10, .35); }
+.ux-stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
+.ux-stage.dragging { cursor: grabbing; }
+.ux.no-stage .ux-stage { display: none; }
+.ux-ui { position: absolute; inset: 0; z-index: 1; pointer-events: none; display: grid; grid-template-columns: minmax(13rem, 19rem) 1fr minmax(13rem, 18rem); grid-template-rows: 1fr auto auto; column-gap: 1.5rem; padding: 1.75rem 2rem 1.4rem;
+  text-shadow: 0 1px 12px #fff, 0 0 3px #fff; }
+.ux-ui button { pointer-events: auto; }
+.ux-ui::after { content: ''; position: absolute; inset: auto 0 0 0; height: 10rem; z-index: -1; background: linear-gradient(to top, rgba(255, 255, 255, .95) 55%, rgba(255, 255, 255, 0)); }
+.ux-ask h3 { font-weight: 400; font-size: 1.6rem; line-height: 1.16; letter-spacing: -.02em; text-wrap: balance; }
+.ux-actions { margin-top: 1.4rem; display: flex; align-items: center; gap: 1.1rem; flex-wrap: wrap; }
+.ux-run { height: 3rem; padding: 0 1.3rem; border-radius: 6px; background: var(--ux-ink) !important; color: #fff !important; font-weight: 600; font-size: .9375rem; text-shadow: none; transition: transform .12s cubic-bezier(.3, .7, .4, 1.4), background-color .2s; }
+.ux-run:hover { background: #2b2b2b !important; }
+.ux-run:active { transform: scale(.965); }
+.ux-run:disabled { background: rgba(10, 10, 10, .08) !important; color: var(--ux-muted) !important; cursor: default; transform: none; }
+.ux-ghost { color: var(--ux-muted) !important; font-family: var(--ux-mono); font-size: .8125rem; padding: .4rem 0; border-bottom: 1px solid var(--ux-line-strong) !important; transition: color .2s; }
+.ux-ghost:hover { color: var(--ux-ink) !important; }
+.ux-ghost[hidden], .ux-modes[hidden] { display: none; }
+.ux-modes { margin-top: 1.1rem; display: inline-flex; padding: 3px; gap: 2px; border: 1px solid var(--ux-line-strong); border-radius: 6px; background: #fff; }
+.ux-modes button { padding: .25rem .7rem; border-radius: 4px; color: var(--ux-muted); font-family: var(--ux-mono); font-size: .8125rem; }
+.ux-modes button[aria-checked="true"] { background: var(--ux-ink); color: #fff; text-shadow: none; }
+.ux-modes button:disabled { opacity: .4; cursor: default; }
+.ux-answer { grid-column: 3; }
+.ux-count { display: flex; align-items: flex-end; gap: .6rem; }
+.ux-roll { height: 1em; overflow: hidden; font-size: 6.5rem; font-weight: 400; line-height: 1; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.ux-strip { display: flex; flex-direction: column; transition: transform 1.05s cubic-bezier(.18, 1.18, .32, 1); }
+.ux-strip span { display: block; height: 1em; text-align: right; }
+.ux-strip span:first-child { color: var(--ux-faint); font-weight: 200; }
+.ux-of { font-size: 1.4rem; color: var(--ux-muted); padding-bottom: .6rem; }
+.ux-pairname { margin-top: .3rem; font-size: 1rem; font-weight: 500; }
+.ux-verdict { margin-top: .4rem; min-height: 1.4rem; font-size: 1rem; font-weight: 500; color: var(--ux-muted); }
+.ux-verdict.review { color: var(--ux-ink); font-weight: 700; }
+.ux-pairs { margin-top: .9rem; border-top: 1px solid var(--ux-line-strong); }
+.ux-pair { width: 100%; display: grid; grid-template-columns: 1fr 2rem; align-items: baseline; gap: 1rem; padding: .55rem 0 !important; border-bottom: 1px solid var(--ux-line-strong) !important; text-align: left; color: var(--ux-muted) !important; font-size: .875rem; }
+.ux-pair:hover, .ux-pair[aria-pressed="true"] { color: var(--ux-ink) !important; }
+.ux-c { font-size: 1.1rem; font-weight: 600; text-align: right; }
+.ux-c.review { color: var(--ux-ink); font-weight: 800; }
+.ux-rail { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: repeat(5, 1fr); column-gap: 1rem; }
+.ux-step { padding-top: .65rem; position: relative; }
+.ux-bar { position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--ux-line-strong); overflow: hidden; }
+.ux-bar i { position: absolute; inset: 0; transform-origin: left; transform: scaleX(0); background: var(--ux-ink); transition: transform .45s cubic-bezier(.2, .8, .2, 1); }
+.ux-step.done .ux-bar i, .ux-step.failed .ux-bar i { transform: scaleX(1); }
+.ux-step.running .ux-bar i { width: 35%; transform: none; animation: ux-travel 1.1s cubic-bezier(.45, 0, .55, 1) infinite; }
+@keyframes ux-travel { from { left: -35%; } to { left: 100%; } }
+.ux-top { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; font-size: .8125rem; color: var(--ux-muted); }
+.ux-label { font-size: .875rem; line-height: 1.3; color: var(--ux-faint); }
+.ux-step.running .ux-label, .ux-step.done .ux-label { color: var(--ux-ink); }
+.ux-step.failed .ux-label { color: var(--ux-ink); text-decoration: line-through; }
+.ux-secs { font-family: var(--ux-mono); white-space: nowrap; }
+.ux-proof { grid-column: 1 / -1; grid-row: 3; display: flex; flex-wrap: wrap; column-gap: 2rem; row-gap: .4rem; margin-top: .8rem; padding-top: .65rem; border-top: 1px solid var(--ux-line); font-size: .8125rem; }
+.ux-proof div { display: flex; gap: .55rem; align-items: baseline; }
+.ux-proof dt { color: var(--ux-muted); }
+.ux-proof dd { font-family: var(--ux-mono); font-variant-numeric: tabular-nums; }
+.ux-badge { font-family: var(--ux-sans); font-weight: 600; }
+.ux-chip { position: absolute; z-index: 3; background: #fff; border: 1px solid var(--ux-line-strong); border-radius: 14px; padding: .85rem 1.05rem; box-shadow: 0 20px 50px -24px rgba(10, 10, 10, .35); min-width: 13rem; }
+.ux-chip dt { font-family: var(--ux-mono); font-size: .8125rem; color: var(--ux-muted); }
+.ux-chip dd { margin-top: .2rem; font-size: 1.6rem; font-weight: 400; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.ux-split { margin-top: .55rem; display: flex; height: 4px; gap: 2px; }
+.ux-split i { background: var(--ux-ink); border-radius: 1px; opacity: .25; }
+.ux-split i.big { opacity: 1; }
+.ux-note { margin-top: .35rem; font-size: .8125rem; color: var(--ux-muted); }
+.ux-note.ok { color: var(--ux-ink); }
+.ux-time { top: -2.3rem; left: 50%; transform: translateX(-50%); }
+.ux-err { bottom: -5.2rem; right: 3rem; }
+.rm .ux-strip, .rm .ux-run, .rm .ux-bar i { transition: none; }
+.rm .ux-step.running .ux-bar i { animation: none; left: 0; width: 100%; opacity: .6; }
+
+@media (max-width: 900px) {
+  .ux-panel { height: auto; margin: 1rem 0 2rem; }
+  .ux-screen { position: relative; overflow: visible; background: none; border: 0; box-shadow: none; }
+  .ux-stage { position: relative; height: 22rem; border-radius: 18px; border: 1px solid var(--ux-line-strong); background: #fff; }
+  .ux-ui { position: relative; display: block; padding: 1.25rem 0 0; text-shadow: none; }
+  .ux-ui::after { display: none; }
+  .ux-answer, .ux-rail, .ux-proof { margin-top: 1.4rem; }
+  .ux-rail { grid-template-columns: 1fr; row-gap: .9rem; }
+  .ux-chip { position: relative; inset: auto; transform: none; margin: 1rem .75rem 0 0; display: inline-block; }
+}
+
+/* the flow diagram */
+.ux-flow { margin: 1rem 0 2.5rem; }
+.ux-flow h3 { font-size: 1rem; font-weight: 600; }
+.ux-flow svg { margin-top: 1.25rem; width: 100%; height: auto; display: block; overflow: visible; }
+.ux-flow .node rect { fill: #fff; stroke: var(--ux-line-strong); }
+.ux-flow .node.core rect { fill: var(--ux-ink); stroke: none; }
+.ux-flow text { font-family: var(--ux-sans); fill: var(--ux-ink); font-size: 17px; }
+.ux-flow text.m { font-family: var(--ux-mono); fill: var(--ux-muted); font-size: 13.5px; }
+.ux-flow .node.core text { fill: #fff; }
+.ux-flow .node.core text.m { fill: rgba(255, 255, 255, .65); }
+.ux-flow .wire { fill: none; stroke: rgba(10, 10, 10, .22); stroke-width: 1.2; }
+.ux-flow .wire.key { stroke-dasharray: 3 6; stroke: rgba(10, 10, 10, .4); }
