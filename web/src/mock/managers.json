@@ -1,0 +1,292 @@
+{
+  "positions_as_of": "2026-09-30",
+  "filings_published": "2026-11-16",
+  "selloff_date": "2026-11-05",
+  "slots": 32768,
+  "securities_in_public_list": 23719,
+  "public_list": "https://www.sec.gov/files/investment/13flist2026q3.txt",
+  "review_at": 6,
+  "managers": [
+    {
+      "id": "altimeter",
+      "name": "Altimeter Capital Management",
+      "short": "Altimeter",
+      "role": "candidate",
+      "reported_longs_usd": 9797081109,
+      "top10": [
+        {
+          "rank": 1,
+          "label": "Nvidia",
+          "security": "NVIDIA CORPORATION",
+          "cusip": "67066G104",
+          "value_usd": 2285186039,
+          "slot": 13707
+        },
+        {
+          "rank": 2,
+          "label": "Meta",
+          "security": "META PLATFORMS INC",
+          "cusip": "30303M102",
+          "value_usd": 1231865441,
+          "slot": 6378
+        },
+        {
+          "rank": 3,
+          "label": "Cerebras",
+          "security": "CEREBRAS SYSTEMS INC",
+          "cusip": "15675D103",
+          "value_usd": 1010646202,
+          "slot": 3480
+        },
+        {
+          "rank": 4,
+          "label": "Tesla",
+          "security": "TESLA INC",
+          "cusip": "88160R101",
+          "value_usd": 679617266,
+          "slot": 18151
+        },
+        {
+          "rank": 5,
+          "label": "Snowflake",
+          "security": "SNOWFLAKE INC",
+          "cusip": "833445109",
+          "value_usd": 654077450,
+          "slot": 17272
+        },
+        {
+          "rank": 6,
+          "label": "TSMC",
+          "security": "TAIWAN SEMICONDUCTOR MFG LTD",
+          "cusip": "874039100",
+          "value_usd": 653959770,
+          "slot": 17947
+        },
+        {
+          "rank": 7,
+          "label": "Amazon",
+          "security": "AMAZON COM INC",
+          "cusip": "023135106",
+          "value_usd": 611005494,
+          "slot": 1033
+        },
+        {
+          "rank": 8,
+          "label": "Microsoft",
+          "security": "MICROSOFT CORP",
+          "cusip": "594918104",
+          "value_usd": 607084853,
+          "slot": 12738
+        },
+        {
+          "rank": 9,
+          "label": "Uber",
+          "security": "UBER TECHNOLOGIES INC",
+          "cusip": "90353T100",
+          "value_usd": 603421693,
+          "slot": 19351
+        },
+        {
+          "rank": 10,
+          "label": "Arm",
+          "security": "ARM HOLDINGS PLC",
+          "cusip": "042068205",
+          "value_usd": 462659145,
+          "slot": 1593
+        }
+      ]
+    },
+    {
+      "id": "tiger",
+      "name": "Tiger Global Management",
+      "short": "Tiger Global",
+      "role": "current",
+      "reported_longs_usd": 20173101170,
+      "top10": [
+        {
+          "rank": 1,
+          "label": "Nvidia",
+          "security": "NVIDIA CORPORATION",
+          "cusip": "67066G104",
+          "value_usd": 2740560000,
+          "slot": 13707
+        },
+        {
+          "rank": 2,
+          "label": "Amazon",
+          "security": "AMAZON COM INC",
+          "cusip": "023135106",
+          "value_usd": 2311877799,
+          "slot": 1033
+        },
+        {
+          "rank": 3,
+          "label": "Meta",
+          "security": "META PLATFORMS INC",
+          "cusip": "30303M102",
+          "value_usd": 1630449026,
+          "slot": 6378
+        },
+        {
+          "rank": 4,
+          "label": "TSMC",
+          "security": "TAIWAN SEMICONDUCTOR MANUFAC",
+          "cusip": "874039100",
+          "value_usd": 1429664790,
+          "slot": 17947
+        },
+        {
+          "rank": 5,
+          "label": "Microsoft",
+          "security": "MICROSOFT CORP",
+          "cusip": "594918104",
+          "value_usd": 1162699678,
+          "slot": 12738
+        },
+        {
+          "rank": 6,
+          "label": "Alphabet",
+          "security": "ALPHABET INC",
+          "cusip": "02079K305",
+          "value_usd": 1152398929,
+          "slot": 964
+        },
+        {
+          "rank": 7,
+          "label": "Corpay",
+          "security": "CORPAY INC",
+          "cusip": "219948106",
+          "value_usd": 835442202,
+          "slot": 4373
+        },
+        {
+          "rank": 8,
+          "label": "Cerebras",
+          "security": "CEREBRAS SYSTEMS INC",
+          "cusip": "15675D103",
+          "value_usd": 789893545,
+          "slot": 3480
+        },
+        {
+          "rank": 9,
+          "label": "Lam Research",
+          "security": "LAM RESEARCH CORP",
+          "cusip": "512807306",
+          "value_usd": 720533795,
+          "slot": 11745
+        },
+        {
+          "rank": 10,
+          "label": "Sea",
+          "security": "SEA LTD",
+          "cusip": "81141R100",
+          "value_usd": 691997494,
+          "slot": 16778
+        }
+      ]
+    },
+    {
+      "id": "coatue",
+      "name": "Coatue Management",
+      "short": "Coatue",
+      "role": "current",
+      "reported_longs_usd": 54494839835,
+      "top10": [
+        {
+          "rank": 1,
+          "label": "TSMC",
+          "security": "TAIWAN SEMICONDUCTOR MANUFAC",
+          "cusip": "874039100",
+          "value_usd": 4305233363,
+          "slot": 17947
+        },
+        {
+          "rank": 2,
+          "label": "Micron",
+          "security": "MICRON TECHNOLOGY INC",
+          "cusip": "595112103",
+          "value_usd": 3488055247,
+          "slot": 12766
+        },
+        {
+          "rank": 3,
+          "label": "Microsoft",
+          "security": "MICROSOFT CORP",
+          "cusip": "594918104",
+          "value_usd": 3312369235,
+          "slot": 12738
+        },
+        {
+          "rank": 4,
+          "label": "Meta",
+          "security": "META PLATFORMS INC",
+          "cusip": "30303M102",
+          "value_usd": 3273811333,
+          "slot": 6378
+        },
+        {
+          "rank": 5,
+          "label": "Lam Research",
+          "security": "LAM RESEARCH CORP",
+          "cusip": "512807306",
+          "value_usd": 3260800115,
+          "slot": 11745
+        },
+        {
+          "rank": 6,
+          "label": "SpaceX",
+          "security": "SPACE EXPLORATION TECHN CORP",
+          "cusip": "84615Q103",
+          "value_usd": 2935184357,
+          "slot": 17392
+        },
+        {
+          "rank": 7,
+          "label": "Amazon",
+          "security": "AMAZON COM INC",
+          "cusip": "023135106",
+          "value_usd": 2894632923,
+          "slot": 1033
+        },
+        {
+          "rank": 8,
+          "label": "Broadcom",
+          "security": "BROADCOM INC",
+          "cusip": "11135F101",
+          "value_usd": 2341190574,
+          "slot": 2808
+        },
+        {
+          "rank": 9,
+          "label": "GE Vernova",
+          "security": "GE VERNOVA INC",
+          "cusip": "36828A101",
+          "value_usd": 2339796521,
+          "slot": 7780
+        },
+        {
+          "rank": 10,
+          "label": "Applied Materials",
+          "security": "APPLIED MATLS INC",
+          "cusip": "038222105",
+          "value_usd": 2309414581,
+          "slot": 1475
+        }
+      ]
+    }
+  ],
+  "pairs": [
+    [
+      "altimeter",
+      "tiger"
+    ],
+    [
+      "altimeter",
+      "coatue"
+    ],
+    [
+      "coatue",
+      "tiger"
+    ]
+  ]
+}
