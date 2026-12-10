@@ -11,7 +11,9 @@ We are building a working three-minute demo, not a product. Submissions close at
 - The four encrypted programs are built. Local runs on the CPU and on the simulator return 6, 5 and 4, with all three pairs in one job.
 - The API is ready on the build Mac: `python3 run/serve.py`, then `POST /api/run` with `{"mode": "sim"}`. A simulator run takes under a second.
 - The Fog run is waiting on `fog login`.
-- `replay` returns a failed run with a clear message until the first good Fog run is saved.
+- `replay` returns a failed run with a clear message until the first good Fog run is saved. After that it can take over from a stuck run at any moment, and it plays each step for at most 3 seconds while showing the saved times.
+- A Fog run that gives no result within 300 seconds ends as `failed`.
+- The compute step's `label` and `who` say where it really ran: the Fog, the local simulator, or this computer. Show the label as given. Do not hard-code "Fog".
 
 ## Do these two things first
 
@@ -90,7 +92,8 @@ One finished run, in the exact shape the live run will have. The UI reads this s
 |---|---|
 | `GET /api/managers` | `data/managers.json` |
 | `GET /api/run` | The current run in the shape above. Before the first run it is `idle` with all steps `waiting`. |
-| `POST /api/run` with `{"mode": "fog"}` | Starts a run and returns it. Returns 409 if one is already running. |
+| `POST /api/run` with `{"mode": "fog"}` | Starts a run and returns it. `mode` is `fog`, `sim` or `replay`. Returns 409 if one is already running. |
+| `POST /api/run` with `{"mode": "replay"}` | **Always accepted, even during a run.** It stops the live run and plays the saved Fog run. This is the presenter's escape if the Fog is slow on stage. |
 
 The UI polls `GET /api/run` twice a second. If the API is not reachable, the UI uses its own copies of the two files so both UI roles can work without the Engine: it plays the mock run step by step and reads the managers from the copy. The Pension UI role copies `data/managers.json` and `data/mock_run.json` into `web/src/mock/` when scaffolding, because the web app cannot read files outside `web/`.
 
@@ -152,7 +155,7 @@ Folders: `web/` scaffold, `web/src/lib/`, `web/src/components/pension/`, `web/sr
 2. The pension view, top to bottom:
    - The committee's question as the page heading.
    - The candidate (Altimeter) beside the two current managers. No positions shown.
-   - A **Run encrypted check** button and the five steps with their states and times.
+   - A **Run encrypted check** button and the five steps with their states and times. Beside it, a small secondary **Replay saved run** button that stays enabled during a run and calls `start("replay")`. The presenter presses it if the Fog is slow.
    - One result card per pair: the count as a large "6 of 10", the two manager names, and a **Review** badge when the count is at or above `review_at`.
    - When any pair that includes the candidate is at or above `review_at`, a decision banner: "Review the proposed allocation."
 3. The pension view never shows which stocks are shared, in any state.

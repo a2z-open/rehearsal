@@ -12,3 +12,4 @@ dist/
 out/run.json
 out/run.tmp
 out/twin.json
+out/.lock

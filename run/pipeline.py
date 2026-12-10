@@ -8,6 +8,7 @@ Each party gets its own folder under out/work:
 
 The run is written to out/run.json after every change, in the shape of data/mock_run.json.
 """
+import fcntl
 import hashlib
 import json
 import os
@@ -15,6 +16,7 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 import time
 from contextlib import contextmanager
 from pathlib import Path
@@ -30,13 +32,59 @@ LAST_FOG = OUT / "last_fog_run.json"
 # How the server step runs in each mode. "fog" also wraps the command in `fog submit`.
 SERVER_FLAGS = {"fog": ["--hollow", "--target=FOG"], "sim": ["--hollow"], "sim-full": [], "cpu": ["--cpu"]}
 
-STEPS = [
-    ("keygen", "pension", "Pension makes its keys"),
-    ("encrypt", "managers", "Each manager encrypts its top ten"),
-    ("send", "evaluator", "Encrypted lists go to the evaluator"),
-    ("compute", "fog", "Fog compares the lists while they stay encrypted"),
-    ("decrypt", "pension", "Pension decrypts three counts"),
-]
+# The compute step is named after where it really ran, so a local run is never shown as a Fog run.
+COMPUTE = {"fog": ("fog", "Fog"), "replay": ("fog", "Fog"), "sim": ("simulator", "The local simulator"),
+           "sim-full": ("simulator", "The local simulator"), "cpu": ("cpu", "This computer")}
+# The longest the server step may take before the run is marked failed. The Fog queue length is not ours to control.
+COMPUTE_LIMIT_S = int(os.environ.get("UMBRA_COMPUTE_LIMIT_S", "300"))
+# A replay shows the saved step times but waits at most this long per step.
+REPLAY_STEP_CAP_S = 3.0
+
+
+def steps_for(mode):
+    who, name = COMPUTE.get(mode, COMPUTE["fog"])
+    return [
+        ("keygen", "pension", "Pension makes its keys"),
+        ("encrypt", "managers", "Each manager encrypts its top ten"),
+        ("send", "evaluator", "Encrypted lists go to the evaluator"),
+        ("compute", who, f"{name} compares the lists while they stay encrypted"),
+        ("decrypt", "pension", "Pension decrypts three counts"),
+    ]
+
+
+# Only the newest run may publish. cancel() moves the counter on, so a stopped run's last words are dropped.
+_generation = 0
+_live = None  # the program running right now, so cancel() can stop it
+_guard = threading.Lock()
+
+
+def _claim(publish):
+    global _generation
+    with _guard:
+        _generation += 1
+        mine = _generation
+    return lambda run: publish(run) if mine == _generation else None
+
+
+def cancel():
+    """Stop the run in this process, if there is one. Used when the presenter switches to Replay."""
+    global _generation
+    with _guard:
+        _generation += 1
+        proc = _live
+    if proc and proc.poll() is None:
+        proc.terminate()
+
+
+def busy():
+    """True while any run, from the command line or the API, is using out/work."""
+    OUT.mkdir(exist_ok=True)
+    with open(OUT / ".lock", "w") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return True
+    return False
 
 
 def load_managers():
@@ -46,7 +94,7 @@ def load_managers():
 def new_run(mode, state="idle"):
     return {
         "run_id": time.strftime("%Y%m%d-%H%M%S"), "mode": mode, "state": state, "error": None, "job_id": None,
-        "steps": [{"id": i, "who": who, "label": label, "state": "waiting", "seconds": None} for i, who, label in STEPS],
+        "steps": [{"id": i, "who": who, "label": label, "state": "waiting", "seconds": None} for i, who, label in steps_for(mode)],
         "managers": [], "up_bytes": None, "down_bytes": None, "total_seconds": None,
         "review_at": load_managers()["review_at"], "pairs": [], "max_abs_error": None,
     }
@@ -64,15 +112,26 @@ def fog_cmd():
     return [found] if found else [sys.executable, str(NB / "scripts" / "fog")]
 
 
-def call(cmd, log_name, on_line=None):
-    """Run one program inside out/work. Raises with the end of its output if it fails."""
+def call(cmd, log_name, on_line=None, limit_s=None):
+    """Run one program inside out/work. Raises with the end of its output if it fails or runs past limit_s."""
+    global _live
     proc = subprocess.Popen([str(c) for c in cmd], cwd=WORK, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    _live = proc
+    timer = threading.Timer(limit_s, proc.terminate) if limit_s else None
+    if timer:
+        timer.start()
     lines = []
     for line in proc.stdout:
         lines.append(line)
         if on_line:
             on_line(line)
     code = proc.wait()
+    _live = None
+    if timer:
+        timed_out = not timer.is_alive()
+        timer.cancel()
+        if timed_out and code != 0:
+            raise RuntimeError(f"{Path(str(cmd[0])).name} gave no result within {limit_s} seconds")
     with open(OUT / f"{log_name}.log", "a") as log:
         log.writelines(lines)
     if code != 0:
@@ -112,6 +171,16 @@ def twin_counts(data):
 
 def run(mode, publish=write_run):
     """One full run. Returns the finished run. A failure ends with state "failed" and the reason in "error"."""
+    OUT.mkdir(exist_ok=True)
+    lock = open(OUT / ".lock", "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:  # say so without touching the other run's out/run.json
+        lock.close()
+        blocked = new_run(mode, "failed")
+        blocked["error"] = "Another run is using out/work. Wait for it to finish."
+        return blocked
+    publish = _claim(publish)
     data = load_managers()
     ids = [m["id"] for m in data["managers"]]
     result = new_run(mode, "running")
@@ -161,7 +230,7 @@ def run(mode, publish=write_run):
                     result["job_id"] = job.group(1)
                     publish(result)
 
-            call(server, "server", watch)
+            call(server, "server", watch, COMPUTE_LIMIT_S)
             if result["job_id"]:
                 got = subprocess.run(fog_cmd() + ["get", result["job_id"]], capture_output=True, text=True)
                 (OUT / "job.json").write_text(got.stdout)
@@ -189,6 +258,8 @@ def run(mode, publish=write_run):
     except Exception as e:
         result["state"] = "failed"
         result["error"] = str(e)
+    finally:
+        lock.close()
     publish(result)
     return result
 
@@ -200,6 +271,7 @@ def replay(publish=write_run):
         failed["error"] = "No saved Fog run to replay yet."
         publish(failed)
         return failed
+    publish = _claim(publish)
     saved = json.loads(LAST_FOG.read_text())
     result = new_run("replay", "running")
     result["replay_of"] = saved["run_id"]
@@ -208,7 +280,7 @@ def replay(publish=write_run):
         if step["id"] == "compute":
             result["job_id"] = saved["job_id"]
         publish(result)
-        time.sleep(old["seconds"] or 0)
+        time.sleep(min(old["seconds"] or 0, REPLAY_STEP_CAP_S))
         step["seconds"], step["state"] = old["seconds"], "done"
         if step["id"] == "encrypt":
             result["managers"] = saved["managers"]

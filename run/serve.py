@@ -4,6 +4,7 @@
   GET  /api/managers   data/managers.json
   GET  /api/run        the current run, in the shape of data/mock_run.json
   POST /api/run        {"mode": "fog" | "sim" | "replay"} starts a run. 409 if one is already running.
+                       "replay" is always accepted: it stops a live run and plays the saved Fog run.
 
 Start it with:  python3 run/serve.py
 """
@@ -29,7 +30,9 @@ def start(mode):
     """Returns (status, run). Only one run at a time: they all use out/work."""
     global worker
     with worker_lock:
-        if worker and worker.is_alive():
+        if mode == "replay":
+            pipeline.cancel()  # the fallback must work while a Fog run is stuck
+        elif (worker and worker.is_alive()) or pipeline.busy():
             return 409, current_run()
         first = pipeline.new_run(mode, "running")
         pipeline.write_run(first)
