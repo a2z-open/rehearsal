@@ -28,13 +28,13 @@ function mulberry32(seed: number): () => number {
 
 // colour, cumulative share
 const SEALED: [string, number][] = [
-  ['rgba(232,236,255,0.12)', 0.52],
-  ['rgba(232,236,255,0.6)', 0.7],
-  ['#a9d5ff', 0.82],
-  ['#a897ff', 0.93],
-  ['#f5abdf', 1],
+  ['rgba(245,245,243,0.12)', 0.52],
+  ['rgba(245,245,243,0.55)', 0.7],
+  ['#bdbdba', 0.82],
+  ['#dededb', 0.93],
+  ['#ffffff', 1],
 ]
-const IDLE = 'rgba(232,236,255,0.1)'
+const IDLE = 'rgba(245,245,243,0.1)'
 
 /** How many slots an encrypted file holds. Each drawn dot stands for an equal share of them. */
 const FILE_SLOTS = 32768
@@ -112,14 +112,14 @@ export function SlotField({
         const cy = Math.floor(lit / cols) * cell + cell / 2
         const pulse = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(now * 0.006)
         ctx.save()
-        ctx.shadowColor = '#c9bfff'
+        ctx.shadowColor = '#ffffff'
         ctx.shadowBlur = cell * (1.2 + pulse)
         ctx.fillStyle = '#ffffff'
         ctx.beginPath()
         ctx.arc(cx, cy, r * 1.5, 0, Math.PI * 2)
         ctx.fill()
         ctx.restore()
-        ctx.strokeStyle = `rgba(201,191,255,${(0.9 - 0.6 * pulse).toFixed(3)})`
+        ctx.strokeStyle = `rgba(255,255,255,${(0.9 - 0.6 * pulse).toFixed(3)})`
         ctx.lineWidth = 1.5
         ctx.beginPath()
         ctx.arc(cx, cy, r * (2.4 + 1.6 * pulse), 0, Math.PI * 2)

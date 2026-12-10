@@ -77,22 +77,22 @@
 }
 
 :root {
-    --paper: #f5f7fb;
+    --paper: #fbfbfa;
     --paper-raised: #ffffff;
-    --paper-sunk: #edf1f8;
-    --ink: #10243e;
-    --ink-muted: #536580;
-    --night: #121e3b;
-    --night-raised: #1c2b50;
-    --on-night: #f5f6ff;
-    --on-night-muted: #b7c3df;
-    --violet: #5136ee;
-    --violet-soft: #eeebff;
-    --cobalt: #6157de;
-    --sky: #c9e4ff;
-    --coral: #b74233;
-    --success: #126847;
-    --success-soft: #e7f8ef;
+    --paper-sunk: #f3f3f1;
+    --ink: #111111;
+    --ink-muted: #6b6b68;
+    --night: #111111;
+    --night-raised: #1d1d1c;
+    --on-night: #f7f7f5;
+    --on-night-muted: #a3a3a0;
+    --violet: #111111;
+    --violet-soft: #ececea;
+    --cobalt: #4a4a48;
+    --sky: #d6d6d3;
+    --coral: #9f2f2d;
+    --success: #346538;
+    --success-soft: #edf3ec;
 
     --background: var(--paper);
     --foreground: var(--ink);
@@ -109,8 +109,8 @@
     --accent: var(--paper-sunk);
     --accent-foreground: var(--ink);
     --destructive: var(--coral);
-    --border: #dce4ef;
-    --input: #cad5e5;
+    --border: #eaeaea;
+    --input: #dcdcd9;
     --ring: var(--violet);
     --chart-1: var(--ink);
     --chart-2: var(--cobalt);
@@ -135,18 +135,18 @@
     --card-foreground: var(--on-night);
     --popover: var(--night-raised);
     --popover-foreground: var(--on-night);
-    --primary: #ad9fff;
+    --primary: #f7f7f5;
     --primary-foreground: var(--ink);
-    --secondary: rgb(232 236 255 / 8%);
+    --secondary: rgb(245 245 243 / 8%);
     --secondary-foreground: var(--on-night);
-    --muted: rgb(232 236 255 / 7%);
+    --muted: rgb(245 245 243 / 7%);
     --muted-foreground: var(--on-night-muted);
-    --accent: rgb(232 236 255 / 9%);
+    --accent: rgb(245 245 243 / 9%);
     --accent-foreground: var(--on-night);
-    --destructive: #ff6a4d;
-    --border: rgb(232 236 255 / 11%);
-    --input: rgb(232 236 255 / 16%);
-    --ring: #ad9fff;
+    --destructive: #e5675f;
+    --border: rgb(245 245 243 / 11%);
+    --input: rgb(245 245 243 / 16%);
+    --ring: #f7f7f5;
     color: var(--on-night);
 }
 
@@ -182,15 +182,9 @@
     line-height: 1.12;
 }
 
-/* The color field fades before it reaches the recommendation text. */
+/* Flat white: the recommendation reads on its own. */
 @utility result-gradient {
     background-color: var(--paper-raised);
-    background-image:
-        linear-gradient(100deg, #fff 25%, rgb(255 255 255 / 94%) 49%, transparent 74%),
-        radial-gradient(ellipse at calc(var(--fx, 85%) + 15%) calc(var(--fy, 30%) - 25%), #ffbc7e 0%, transparent 43%),
-        radial-gradient(ellipse at calc(var(--fx, 85%) + 7%) calc(var(--fy, 30%) + 55%), #e9a8f8 0%, transparent 50%),
-        radial-gradient(ellipse at calc(var(--fx, 85%) - 12%) calc(var(--fy, 30%) - 10%), #aeb5ff 0%, transparent 52%),
-        linear-gradient(135deg, #fff 32%, #d4e5ff);
 }
 
 /* Small mono labels in sentence case: who does a step, what a field is. */
@@ -212,7 +206,7 @@
 
 /* A faint dot grid: the same slots the encrypted files are made of. */
 @utility dot-grid {
-    background-image: radial-gradient(rgb(81 54 238 / 12%) 1px, transparent 1.2px);
+    background-image: radial-gradient(rgb(17 17 17 / 9%) 1px, transparent 1.2px);
     background-size: 12px 12px;
 }
 
@@ -259,7 +253,7 @@
 }
 .tilt:hover {
     transition: transform 0.08s linear, box-shadow 0.35s ease;
-    box-shadow: 0 18px 40px -18px rgb(37 54 109 / 35%);
+    box-shadow: 0 18px 40px -18px rgb(17 17 17 / 12%);
 }
 .tilt-glare {
     position: absolute;
