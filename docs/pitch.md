@@ -26,7 +26,7 @@ Targets add up to 2:50, which leaves ten seconds of slack.
 
 > Six, five and four. The proof panel puts each decrypted value beside the plaintext answer, and the error is under a thousandth.
 >
-> Here is the Fog job ID, and here is the measured wall time, split across the five steps. Each encrypted file is about two mebibytes.
+> Here is the Fog job ID. The whole run takes about eight seconds, the median of three timed Fog runs, and the bar shows where the time goes. Each encrypted file is about two mebibytes. The evaluator does not even hold an evaluation key, only encrypted files.
 
 ## 2:05 to 2:50 · The decision and why everyone says yes
 
@@ -40,6 +40,7 @@ Targets add up to 2:50, which leaves ten seconds of slack.
 
 ## If a judge asks
 
+- **What does the evaluator hold?** Encrypted files and the pension's public key. No secret key and no evaluation key. Leaving the key out also halved the job's time on the Fog.
 - **What does the pension learn?** One count per approved pair. Not which stocks.
 - **Can someone probe with fake lists?** In a real deployment the evaluator accepts only signed-in managers, one snapshot per quarter, and only pairs both managers approved. In the demo that is a label, not built.
 - **How strong is the noise?** About 16,000 times the 0 or 1 it hides. From that we calculate roughly a 1 in 10,000 chance of telling two candidate lists apart from one result. That is calculated, not measured. A larger encrypted file would push it far lower.
@@ -48,7 +49,7 @@ Targets add up to 2:50, which leaves ten seconds of slack.
 
 ## If the Fog is slow on stage
 
-Press **Replay saved run**. The badge turns amber and says Replay. Say: "The Fog is slow right now, so this is the saved run from earlier, with its real timings and job ID."
+Press **Replay saved run**. The badge turns blue and says Replay. Say: "The Fog is slow right now, so this is the saved run from earlier, with its real timings and job ID."
 
 ## Facts, with sources (open each link before quoting)
 

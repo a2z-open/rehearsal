@@ -26,7 +26,7 @@ On November 5, 2026, crowded trades sold off. These filings only became public o
 4. For each pair, the evaluator multiplies the two encrypted files slot by slot on the Fog and adds noise that sums to zero.
 5. The pension decrypts and sums the slots. The noise cancels and the count is left.
 
-One multiply and one add per pair. No rotations, no extra rotation keys. Full privacy model: [docs/privacy.md](docs/privacy.md). Pitch script: [docs/pitch.md](docs/pitch.md).
+One multiply and one add per pair. No rotations, and the evaluator holds no evaluation key at all: only encrypted files and the pension's public key. Full privacy model: [docs/privacy.md](docs/privacy.md). Pitch script: [docs/pitch.md](docs/pitch.md).
 
 ## Run it
 
@@ -54,12 +54,19 @@ python3 twin/verify.py
 
 ## Measured numbers
 
+Umbra has run on the Fog seven times. Every run returned 6, 4 and 5, matching the plaintext answers, with all three pairs in one Fog job.
+
 | Measure | Value |
 |---|---|
-| Fog job ID | to fill in after the Fog run |
-| Median wall time, three Fog runs | to fill in |
-| Encrypted file per manager | about 2.0 MiB |
-| Largest error against the plaintext answer | to fill in |
+| Wall time for the whole run, median of three timed runs | **8.3 s** (12.8, 8.3, 6.8) |
+| Time the job spent running on the Fog | 4 to 9 s, plus 1 to 4 s in the queue |
+| Encrypted file per manager | 2.0 MiB |
+| Sent to the Fog | 17.3 MB: three encrypted lists, three encrypted noise files and the recorded job |
+| Received back | 4.7 MB: three encrypted results |
+| Largest error against the plaintext answer | 0.0003 (a match needs under 0.01) |
+| Fog job IDs of the three timed runs | `acb3a757-a0f6-48b8-a231-24566e1b5cb2`, `f81a894e-eac6-45c5-aea7-e25ef1737f2b`, `0eb8221b-21ba-432b-9f21-c1a162d99e54` |
+
+Dropping the evaluation key cut the recorded job from 703 instructions to 244 and its time on the Fog from about 10 s to about 5 s. Wall time varies with the Fog's queue, so we quote the median.
 
 ## Repository layout
 
