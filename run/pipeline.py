@@ -285,6 +285,9 @@ def run(mode, publish=write_run):
                 for mark, text in (("assigned", "[fog] assigned"), ("recorded", "Recording stopped"), ("uploaded", "upload complete")):
                     if text in line:
                         marks.setdefault(mark, time.perf_counter())
+                queued = re.search(r"\[fog\] queued as ([^\s;]+)", line)
+                if queued:  # no worker yet, but the Fog already holds the job: a stop must be able to cancel it
+                    globals()["_live_job"] = queued.group(1)
                 job = re.search(r"\[fog\] assigned (\S+) ->", line)
                 if job:
                     result["job_id"] = job.group(1)
