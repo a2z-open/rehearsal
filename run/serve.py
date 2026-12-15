@@ -88,4 +88,7 @@ if __name__ == "__main__":
         stale["state"], stale["error"] = "failed", "The run was interrupted."
         pipeline.write_run(stale)
     print(f"Umbra API on http://localhost:{PORT}  (GET /api/managers, GET /api/run, POST /api/run)")
-    ThreadingHTTPServer(("127.0.0.1", PORT), Api).serve_forever()
+    try:
+        ThreadingHTTPServer(("127.0.0.1", PORT), Api).serve_forever()
+    except KeyboardInterrupt:
+        pipeline.cancel()  # the run's program has its own session, so Ctrl-C does not reach it (or its Fog job)

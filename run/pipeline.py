@@ -144,13 +144,20 @@ def call(cmd, log_name, on_line=None, limit_s=None, current=None):
     if timer:
         timer.start()
     lines = []
-    for line in proc.stdout:
-        lines.append(line)
-        if on_line:
-            on_line(line)
-    code = proc.wait()
-    _live = None
-    globals()["_live_job"] = None
+    try:
+        for line in proc.stdout:
+            lines.append(line)
+            if on_line:
+                on_line(line)
+        code = proc.wait()
+    except BaseException:  # Ctrl-C lands here. The program has its own session, so the terminal's signal never reaches it
+        if timer:
+            timer.cancel()  # a waiting timer would keep the command line from returning for up to limit_s
+        _stop(proc)
+        raise
+    finally:
+        _live = None
+        globals()["_live_job"] = None
     if timer:
         timed_out = not timer.is_alive()
         timer.cancel()
@@ -188,7 +195,7 @@ def timed(run, step_id, publish):
     start = time.perf_counter()
     try:
         yield
-    except Exception:
+    except BaseException:  # Ctrl-C too
         step["state"] = "failed"
         raise
     step["seconds"] = round(time.perf_counter() - start, 3)
@@ -320,6 +327,10 @@ def run(mode, publish=write_run):
     except Exception as e:
         result["state"] = "failed"
         result["error"] = str(e)
+    except KeyboardInterrupt:  # Ctrl-C on the command line: do not leave out/run.json saying "running"
+        result["state"], result["error"] = "failed", "The run was interrupted."
+        publish(result)
+        raise
     finally:
         lock.close()
     publish(result)
