@@ -23,6 +23,8 @@ import pipeline
 def mult_check(mode):
     """7 x 13 through the niobium-client example. Proves the Fog account works before our own job runs."""
     ex = pipeline.NB / "build" / "examples"
+    if pipeline.busy():  # the check empties out/work, which would break the run that is using it
+        sys.exit("Another run is using out/work. Wait for it to finish.")
     shutil.rmtree(pipeline.WORK, ignore_errors=True)
     pipeline.WORK.mkdir(parents=True)
     server = [str(ex / "mult_server"), "keys"] + pipeline.SERVER_FLAGS[mode]
