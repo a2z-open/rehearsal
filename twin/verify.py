@@ -51,6 +51,11 @@ def run_problems(run):
 def main():
     run_path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "out", "run.json")
     twin_path = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, "out", "twin.json")
+    # Neither file is in the repo, so a fresh checkout gets told what to run, not a traceback.
+    for path, how in ((run_path, "start a run first: ./run/run_all.sh (add --replay to play the saved Fog run)"),
+                      (twin_path, "make the plaintext answer first: python3 twin/twin.py")):
+        if not os.path.exists(path):
+            sys.exit(f"no file at {path}; {how}")
     run, twin = json.load(open(run_path)), json.load(open(twin_path))
     rows, ok = verify(run, twin)
     problems = run_problems(run)
