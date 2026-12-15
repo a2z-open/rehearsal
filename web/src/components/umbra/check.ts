@@ -170,8 +170,10 @@ export function mountCheck(root, api) {
       b.disabled = running
     }
     const runBtn = $('run')
-    runBtn.disabled = running
-    runBtn.textContent = running ? 'Checking under encryption' : online ? 'Run encrypted check' : 'Play the sample run'
+    // The API answered earlier and has stopped. The app keeps its last real run and plays no sample, so offer none.
+    const lost = !online && !run.mock
+    runBtn.disabled = running || lost
+    runBtn.textContent = running ? 'Checking under encryption' : online ? 'Run encrypted check' : lost ? 'Connection lost' : 'Play the sample run'
     $('replay').hidden = !online
 
     strip.style.transform = `translateY(${-(pair ? Math.min(pair.count, 10) + 1 : 0)}em)`
