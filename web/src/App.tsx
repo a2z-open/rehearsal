@@ -49,7 +49,7 @@ export default function App() {
               <ManagerView manager={manager} run={run} managers={managers} />
               <div className="mx-auto max-w-[1040px] px-4 pb-8 sm:px-8">
                 <RunDetails>
-                  <ProofPanel run={run} managers={managers} />
+                  <ProofPanel run={run} managers={managers} counts={false} />
                 </RunDetails>
               </div>
             </>

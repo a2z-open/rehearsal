@@ -11,6 +11,8 @@ import { cn } from '@/lib/utils'
 export interface ProofPanelProps {
   run: Run
   managers: Manager[]
+  /** false in a manager's view: the counts are the pension's, and a manager never sees one (docs/privacy.md). */
+  counts?: boolean
 }
 
 // One shade per step. Compute is the step that runs on the Fog, so it gets the signal colour.
@@ -238,7 +240,7 @@ function Answers({ run, managers }: { run: Run; managers: Manager[] }) {
   )
 }
 
-export function ProofPanel({ run, managers }: ProofPanelProps) {
+export function ProofPanel({ run, managers, counts = true }: ProofPanelProps) {
   return (
     <div className="flex flex-col">
       {run.state === 'failed' && (
@@ -254,7 +256,7 @@ export function ProofPanel({ run, managers }: ProofPanelProps) {
         </div>
       )}
       <ModeAndJob run={run} />
-      <Answers run={run} managers={managers} />
+      {counts && <Answers run={run} managers={managers} />}
       <Timing run={run} />
       <Traffic run={run} />
     </div>
